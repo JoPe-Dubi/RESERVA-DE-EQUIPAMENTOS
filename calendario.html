@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendário de Reservas</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            transform: translateY(-20px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .toast.success {
+            background-color: #2ecc71;
+        }
+        
+        .toast.error {
+            background-color: #e74c3c;
+        }
+        
+        .toast.info {
+            background-color: #3498db;
+        }
+        
+        .calendar-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .calendar-section {
+            flex: 0 0 40%;
+        }
+        
+        .reservations-section {
+            flex: 0 0 55%;
+            padding: 15px;
+            border-left: 1px solid #ddd;
+        }
+        
+        .calendar {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .calendar th, .calendar td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        .calendar th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .calendar .today {
+            background-color: #e6f7ff;
+            font-weight: bold;
+        }
+        
+        .calendar .has-event {
+            background-color: #e6ffe6;
+            cursor: pointer;
+        }
+        
+        .calendar .selected {
+            background-color: #ffcc80;
+            font-weight: bold;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+        }
+        
+        .month-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .calendar-actions {
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-primary:hover {
+            background-color: #45a049;
+        }
+        
+        .btn-primary:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .event-item {
+            background-color: #f9f9f9;
+            border-left: 4px solid #4CAF50;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .event-item.emprestado {
+            background-color: #f0c674;
+            border-left-color: #d4a017;
+        }
+        
+        .event-item.devolvido {
+            background-color: #90c695;
+            border-left-color: #1e7e34;
+        }
+        
+        .status-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .status-btn {
+            padding: 5px 10px;
+            border: 1px solid #999;
+            border-radius: 4px;
+            background-color: #d0d0d0;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .status-btn:hover {
+            background-color: #b8b8b8;
+            border-color: #777;
+        }
+        
+        .status-btn.active {
+            background-color: #28a745;
+            color: white;
+            border-color: #28a745;
+            box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Calendário de Reservas</h1>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="menu">
+            <button id="btn-calendar" class="active">Calendário</button>
+            <button id="btn-locations">Locais</button>
+            <button id="btn-periods">Períodos</button>
+            <button id="btn-types">Tipos</button>
+            <button id="btn-objects">Objetos</button>
+            <button id="btn-report">Relatório</button>
+            <button id="btn-reserve">Reservar</button>
+            <button id="btn-exit">Sair</button>
+        </div>
+        
+        <div class="calendar-container">
+            <div class="calendar-section">
+                <div class="month-nav">
+                    <button id="prev-month">&lt; Mês Anterior</button>
+                    <h2 id="current-month">Junho 2023</h2>
+                    <button id="next-month">Próximo Mês &gt;</button>
+                </div>
+                
+                <table class="calendar">
+                    <thead>
+                        <tr>
+                            <th>Dom</th>
+                            <th>Seg</th>
+                            <th>Ter</th>
+                            <th>Qua</th>
+                            <th>Qui</th>
+                            <th>Sex</th>
+                            <th>Sáb</th>
+                        </tr>
+                    </thead>
+                    <tbody id="calendar-body">
+                        <!-- Será preenchido via JavaScript -->
+                    </tbody>
+                </table>
+                
+                <div class="calendar-actions">
+                    <button id="make-reservation" class="btn-primary">Fazer Reserva</button>
+                </div>
+            </div>
+            
+            <div id="event-details" class="reservations-section">
+                <h2>Reservas do Dia <span id="selected-date">Selecione um dia</span></h2>
+                <div id="event-list">
+                    <!-- Será preenchido via JavaScript quando um dia for clicado -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Verificar se há um parâmetro de data na URL ao carregar a página
+        window.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const dateParam = urlParams.get('date');
+            
+            if (dateParam) {
+                // Carregar as reservas e depois selecionar a data
+                loadReservations().then(() => {
+                    // Encontrar a célula do calendário com a data correspondente
+                    const cells = document.querySelectorAll('#calendar-body td[data-date]');
+                    for (let cell of cells) {
+                        if (cell.getAttribute('data-date') === dateParam) {
+                            // Simular um clique na célula
+                            cell.click();
+                            break;
+                        }
+                    }
+                });
+            }
+        });
+        
+        // Navegação entre páginas
+        
+        document.getElementById('btn-reserve').addEventListener('click', function() {
+            window.location.href = 'reserva.html';
+        });
+        
+        document.getElementById('btn-report').addEventListener('click', function() {
+            window.location.href = 'relatorio.html';
+        });
+        
+        document.getElementById('btn-exit').addEventListener('click', function() {
+            window.location.href = 'Inicio.html';
+        });
+        
+        // Dados de exemplo para reservas
+        // Variável para armazenar as reservas carregadas do servidor
+        let reservations = [];
+        
+        // Função para carregar reservas do servidor
+        async function loadReservations() {
+            try {
+                // Carregar reservas do localStorage
+                const localReservations = JSON.parse(localStorage.getItem('reservations') || '[]');
+                
+                // Converter formato das reservas do localStorage para o formato esperado pelo calendário
+                const convertedReservations = localReservations.map(res => ({
+                    id: res.id,
+                    date: res.date,
+                    time: `${res.startTime} - ${res.endTime}`,
+                    equipment: res.equipmentName,
+                    user: res.requester,
+                    local: res.location,
+                    curso: res.course,
+                    status: res.status || 'pendente',
+                    observations: res.observations
+                }));
+                
+                // Se não houver reservas locais, usar dados de exemplo
+                if (convertedReservations.length === 0) {
+                    reservations = [
+                        { id: 1, date: '2023-06-01', time: '08:00 - 10:00', equipment: 'Notebook', user: 'João Silva', local: 'Sala 101', curso: 'Informática', status: 'pendente' },
+                        { id: 2, date: '2023-06-01', time: '14:00 - 16:00', equipment: 'iPad', user: 'Ana Souza', local: 'Laboratório 3', curso: 'Design', status: 'emprestado' },
+                        { id: 3, date: '2023-06-05', time: '09:00 - 11:00', equipment: 'Projetor', user: 'Carlos Santos', local: 'Auditório', curso: 'Administração', status: 'devolvido' },
+                        { id: 4, date: '2023-06-10', time: '13:00 - 15:00', equipment: 'Caixa de Som', user: 'Maria Oliveira', local: 'Pátio', curso: 'Educação Física', status: 'pendente' },
+                        { id: 5, date: '2023-06-15', time: '10:00 - 12:00', equipment: 'Notebook', user: 'Pedro Lima', local: 'Sala 205', curso: 'Matemática', status: 'emprestado' },
+                        { id: 6, date: '2023-06-20', time: '15:00 - 17:00', equipment: 'iPad', user: 'Lucia Ferreira', local: 'Biblioteca', curso: 'Literatura', status: 'pendente' }
+                    ];
+                } else {
+                    reservations = convertedReservations;
+                }
+                
+                // Após carregar as reservas, atualizar o calendário
+                const today = new Date();
+                generateCalendar(today.getFullYear(), today.getMonth());
+                return reservations; // Retornar as reservas para permitir encadeamento de promises
+            } catch (error) {
+                console.error('Erro:', error);
+                // Se houver erro, usar dados de exemplo para demonstração
+                reservations = [
+                    { id: 1, date: '2023-06-01', time: '08:00 - 10:00', equipment: 'Notebook', user: 'João Silva', local: 'Sala 101', curso: 'Informática', status: 'pendente' },
+                    { id: 2, date: '2023-06-01', time: '14:00 - 16:00', equipment: 'iPad', user: 'Ana Souza', local: 'Laboratório 3', curso: 'Design', status: 'emprestado' },
+                    { id: 3, date: '2023-06-05', time: '09:00 - 11:00', equipment: 'Projetor', user: 'Carlos Santos', local: 'Auditório', curso: 'Administração', status: 'devolvido' },
+                    { id: 4, date: '2023-06-10', time: '13:00 - 15:00', equipment: 'Caixa de Som', user: 'Maria Oliveira', local: 'Pátio', curso: 'Educação Física', status: 'pendente' },
+                    { id: 5, date: '2023-06-15', time: '10:00 - 12:00', equipment: 'Notebook', user: 'Pedro Lima', local: 'Sala 205', curso: 'Matemática', status: 'emprestado' },
+                    { id: 6, date: '2023-06-20', time: '15:00 - 17:00', equipment: 'iPad', user: 'Lucia Ferreira', local: 'Biblioteca', curso: 'Literatura', status: 'pendente' }
+                ];
+                // Atualizar o calendário com os dados de exemplo
+                const today = new Date();
+                generateCalendar(today.getFullYear(), today.getMonth());
+                return reservations; // Retornar as reservas para permitir encadeamento de promises
+            }
+        }
+        
+        // Variáveis globais
+        let selectedDate = null;
+        let selectedCell = null;
+        
+        // Função para gerar o calendário
+        function generateCalendar(year, month) {
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDay = firstDay.getDay();
+            
+            // Atualizar o título do mês
+            const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+            document.getElementById('current-month').textContent = `${monthNames[month]} ${year}`;
+            
+            // Limpar o corpo do calendário
+            const calendarBody = document.getElementById('calendar-body');
+            calendarBody.innerHTML = '';
+            
+            // Resetar a seleção
+            selectedDate = null;
+            selectedCell = null;
+            document.getElementById('make-reservation').disabled = true;
+            
+            // Criar as linhas do calendário
+            let date = 1;
+            for (let i = 0; i < 6; i++) {
+                // Criar uma nova linha
+                const row = document.createElement('tr');
+                
+                // Criar as células para cada dia da semana
+                for (let j = 0; j < 7; j++) {
+                    if (i === 0 && j < startingDay) {
+                        // Células vazias antes do primeiro dia do mês
+                        const cell = document.createElement('td');
+                        row.appendChild(cell);
+                    } else if (date > daysInMonth) {
+                        // Células vazias após o último dia do mês
+                        const cell = document.createElement('td');
+                        row.appendChild(cell);
+                    } else {
+                        // Células com dias do mês
+                        const cell = document.createElement('td');
+                        cell.textContent = date;
+                        
+                        // Verificar se o dia tem reservas
+                        const currentDate = `${year}-${(month + 1).toString().padStart(2, '0')}-${date.toString().padStart(2, '0')}`;
+                        const hasEvent = reservations.some(res => res.date === currentDate);
+                        
+                        if (hasEvent) {
+                            cell.classList.add('has-event');
+                        }
+                        
+                        // Destacar o dia atual
+                        const today = new Date();
+                        if (date === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                            cell.classList.add('today');
+                        }
+                        
+                        // Adicionar atributo de data e evento de clique para todos os dias
+                        cell.setAttribute('data-date', currentDate);
+                        cell.addEventListener('click', selectDay);
+                        
+                        row.appendChild(cell);
+                        date++;
+                    }
+                }
+                
+                calendarBody.appendChild(row);
+                
+                // Parar se já passamos do último dia do mês
+                if (date > daysInMonth) {
+                    break;
+                }
+            }
+        }
+        
+        // Função para selecionar um dia no calendário
+        function selectDay(e) {
+            // Remover seleção anterior
+            if (selectedCell) {
+                selectedCell.classList.remove('selected');
+            }
+            
+            // Selecionar nova célula
+            selectedCell = e.target;
+            selectedCell.classList.add('selected');
+            
+            // Armazenar a data selecionada
+            selectedDate = selectedCell.getAttribute('data-date');
+            
+            // Habilitar botão de fazer reserva
+            document.getElementById('make-reservation').disabled = false;
+            
+            // Mostrar eventos do dia selecionado
+            showEvents(selectedDate);
+        }
+        
+        // Função para mostrar eventos de um dia específico
+        function showEvents(date) {
+            const events = reservations.filter(res => res.date === date);
+            
+            const eventList = document.getElementById('event-list');
+            eventList.innerHTML = '';
+            
+            // Formatar a data para exibição
+            const [year, month, day] = date.split('-');
+            const formattedDate = `${day}/${month}/${year}`;
+            
+            // Atualizar o título com a data selecionada
+            document.getElementById('selected-date').textContent = formattedDate;
+            
+            // Verificar se há eventos
+            if (events.length === 0) {
+                const noEvents = document.createElement('p');
+                noEvents.textContent = 'Não há reservas para este dia.';
+                eventList.appendChild(noEvents);
+            } else {
+                // Adicionar cada reserva
+                events.forEach(event => {
+                    const eventItem = document.createElement('div');
+                    eventItem.classList.add('event-item');
+                    eventItem.dataset.id = event.id;
+                    
+                    // Adicionar classe CSS baseada no status
+                    if (event.status === 'emprestado') {
+                        eventItem.classList.add('emprestado');
+                    } else if (event.status === 'devolvido') {
+                        eventItem.classList.add('devolvido');
+                    }
+                    
+                    // Determinar qual botão deve estar ativo com base no status atual
+                    const emprestadoActive = event.status === 'emprestado' ? 'active' : '';
+                    const devolvidoActive = event.status === 'devolvido' ? 'active' : '';
+                    
+                    eventItem.innerHTML = `
+                        <p><strong>Horário:</strong> ${event.time}</p>
+                        <p><strong>Equipamento:</strong> ${event.equipment}</p>
+                        <p><strong>Usuário:</strong> ${event.user}</p>
+                        <p><strong>Local:</strong> ${event.local}</p>
+                        <p><strong>Curso:</strong> ${event.curso}</p>
+                        ${event.observations ? `<p><strong>Observações:</strong> ${event.observations}</p>` : ''}
+                        <p><strong>Status:</strong> <span class="status-text">${formatStatus(event.status)}</span></p>
+                        <div class="status-buttons">
+                            <button class="status-btn ${emprestadoActive}" data-status="emprestado" data-reservation-id="${event.id}">Emprestado</button>
+                            <button class="status-btn ${devolvidoActive}" data-status="devolvido" data-reservation-id="${event.id}">Devolvido</button>
+                        </div>
+                    `;
+                    eventList.appendChild(eventItem);
+                });
+                
+                // Adiciona event listeners para os botões de status
+                document.querySelectorAll('.status-btn').forEach(button => {
+                    button.addEventListener('click', updateReservationStatus);
+                });
+            }
+        }
+        
+        // Função para formatar o status para exibição
+        function formatStatus(status) {
+            switch(status) {
+                case 'pendente': return 'Pendente';
+                case 'emprestado': return 'Emprestado';
+                case 'devolvido': return 'Devolvido';
+                default: return status;
+            }
+        }
+        
+        // Função para atualizar o status da reserva
+        function updateReservationStatus() {
+            // Remove a classe active de todos os botões no mesmo grupo
+            const parentButtons = this.parentElement.querySelectorAll('.status-btn');
+            parentButtons.forEach(btn => btn.classList.remove('active'));
+            
+            // Adiciona a classe active ao botão clicado
+            this.classList.add('active');
+            
+            const reservationId = this.dataset.reservationId;
+            const newStatus = this.dataset.status;
+            const eventItem = this.closest('.event-item');
+            const statusText = eventItem.querySelector('.status-text');
+            
+            try {
+                // Atualizar na lista de reservas em memória
+                const index = reservations.findIndex(r => r.id === parseInt(reservationId));
+                if (index !== -1) {
+                    reservations[index].status = newStatus;
+                }
+                
+                // Atualizar no localStorage
+                const storedReservations = JSON.parse(localStorage.getItem('reservations') || '[]');
+                const storedIndex = storedReservations.findIndex(r => r.id === parseInt(reservationId));
+                if (storedIndex !== -1) {
+                    storedReservations[storedIndex].status = newStatus;
+                    localStorage.setItem('reservations', JSON.stringify(storedReservations));
+                }
+                
+                // Atualizar na interface
+                statusText.textContent = formatStatus(newStatus);
+                
+                // Atualizar a cor de fundo da reserva baseada no novo status
+                eventItem.classList.remove('emprestado', 'devolvido');
+                if (newStatus === 'emprestado') {
+                    eventItem.classList.add('emprestado');
+                } else if (newStatus === 'devolvido') {
+                    eventItem.classList.add('devolvido');
+                }
+                
+                // Mostrar mensagem de sucesso
+                showToast('Status atualizado com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro:', error);
+                // Reverter a interface em caso de erro
+                this.classList.remove('active');
+                
+                // Encontrar o status atual na lista de reservas
+                const reservation = reservations.find(r => r.id === parseInt(reservationId));
+                if (reservation) {
+                    // Reativar o botão correto
+                    const correctButton = Array.from(parentButtons).find(btn => btn.dataset.status === reservation.status);
+                    if (correctButton) correctButton.classList.add('active');
+                }
+                
+                // Mostrar mensagem de erro
+                showToast('Erro ao atualizar status. Tente novamente.', 'error');
+            }
+        }
+        
+        // Função para exibir mensagens toast
+        function showToast(message, type = 'info') {
+            // Criar elemento toast se não existir
+            let toast = document.querySelector('.toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.className = 'toast';
+                document.body.appendChild(toast);
+            }
+            
+            // Limpar classes anteriores e adicionar a classe do tipo
+            toast.className = 'toast';
+            toast.classList.add(type);
+            
+            // Definir a mensagem
+            toast.textContent = message;
+            
+            // Mostrar o toast
+            setTimeout(() => {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateY(0)';
+            }, 10);
+            
+            // Esconder o toast após 3 segundos
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-20px)';
+            }, 3000);
+        }
+        
+        // Função para redirecionar para a página de reserva com a data selecionada
+        function makeReservation() {
+            if (selectedDate) {
+                // Redirecionar para a página de reserva com a data como parâmetro
+                window.location.href = `reserva.html?date=${selectedDate}`;
+            }
+        }
+        
+        // Inicializar com o mês atual
+        let currentDate = new Date();
+        let currentYear = currentDate.getFullYear();
+        let currentMonth = currentDate.getMonth();
+        
+        // Carregar reservas quando a página for carregada
+        document.addEventListener('DOMContentLoaded', function() {
+            // Carregar reservas do servidor
+            loadReservations();
+            
+            // Inicialmente desabilitar o botão de fazer reserva
+            document.getElementById('make-reservation').disabled = true;
+        });
+        
+        // Navegação entre meses
+        document.getElementById('prev-month').addEventListener('click', function() {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            generateCalendar(currentYear, currentMonth);
+        });
+        
+        document.getElementById('next-month').addEventListener('click', function() {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            generateCalendar(currentYear, currentMonth);
+        });
+        
+        // Adicionar evento ao botão de fazer reserva
+        document.getElementById('make-reservation').addEventListener('click', makeReservation);
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+[
+    { "id": 1, "name": "Notebook", "quantity": 10, "available": 8 },
+    { "id": 2, "name": "iPad", "quantity": 15, "available": 13 },
+    { "id": 3, "name": "Projetor", "quantity": 5, "available": 4 },
+    { "id": 4, "name": "Caixa de Som", "quantity": 3, "available": 2 },
+    { "id": 5, "name": "Empréstimos", "quantity": 20, "available": 20 },
+    { "id": 6, "name": "Sala", "quantity": 8, "available": 7 }
+]

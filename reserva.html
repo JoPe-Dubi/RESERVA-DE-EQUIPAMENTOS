@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Reserva de Equipamentos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        
+        /* Animações */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            transform: translateY(-20px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .toast.success {
+            background-color: #2ecc71;
+        }
+        
+        .toast.error {
+            background-color: #e74c3c;
+        }
+        
+        .toast.info {
+            background-color: #3498db;
+        }
+        
+        /* Indicador de data selecionada */
+        .date-indicator {
+            background-color: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-size: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            animation: pulse 1s ease-in-out;
+        }
+        
+        /* Barra de progresso */
+        .progress-container {
+            margin: 20px auto;
+            width: 90%;
+            max-width: 800px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #ddd;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        
+        .progress {
+            position: absolute;
+            height: 100%;
+            background-color: #3498db;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .step {
+            color: #777;
+            font-size: 14px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .step::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background-color: #ddd;
+            border-radius: 50%;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+        
+        .step.active {
+            color: #3498db;
+            font-weight: bold;
+        }
+        
+        .step.active::before {
+            background-color: #3498db;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: #3498db;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+        }
+        
+        .menu {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+            gap: 10px;
+        }
+        
+        .menu button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .menu button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .menu button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .menu button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.6s ease;
+            z-index: -1;
+        }
+        
+        .menu button:hover::before {
+            left: 100%;
+        }
+        
+        .btn-secondary {
+            background-color: #7f8c8d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #6c7a7d;
+        }
+        
+        .section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .btn-next {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            float: right;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .btn-next:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .btn-next:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .btn-next::after {
+            content: '→';
+            position: absolute;
+            right: 10px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-next:hover::after {
+            opacity: 1;
+            right: 20px;
+        }
+        
+        .btn-next:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .equipment-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .equipment-option {
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            width: calc(33.33% - 20px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .equipment-option:hover {
+            border-color: #3498db;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .equipment-option.selected {
+            border-color: #3498db;
+            background-color: #ebf5fb;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .equipment-option.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #3498db;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            animation: pulse 1s infinite;
+        }
+        
+        .equipment-option h4 {
+            margin-top: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .equipment-option:hover h4 {
+            color: #3498db;
+        }
+        
+        .equipment-icon {
+            margin: 0 auto 10px;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f8f9fa;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .equipment-option:hover .equipment-icon {
+            background-color: #e1f0fa;
+            transform: scale(1.1);
+        }
+        
+        .equipment-option.selected .equipment-icon {
+            background-color: #3498db;
+        }
+        
+        .equipment-option.selected .equipment-icon svg {
+            stroke: white;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .clearfix::after {
+            content: "";
+            clear: both;
+            display: table;
+        }
+        
+        .equipment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .equipment-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #f9f9f9;
+            font-weight: bold;
+            min-height: 50px;
+        }
+        
+        .equipment-item:hover {
+            border-color: #4CAF50;
+            background-color: #f0f8f0;
+        }
+        
+        .equipment-item.selected {
+            border-color: #4CAF50;
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .equipment-item.unavailable {
+            border-color: #ccc;
+            background-color: #f5f5f5;
+            color: #999;
+            cursor: not-allowed;
+        }
+        
+        .equipment-item.unavailable:hover {
+            border-color: #ccc;
+            background-color: #f5f5f5;
+        }
+        
+        .selection-summary {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #e8f5e8;
+            border-radius: 5px;
+            border-left: 4px solid #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Sistema de Reserva de Equipamentos</h1>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="menu">
+            <!-- Botão Menu Principal removido -->
+            <button id="btn-calendar">Calendário</button>
+            <button id="btn-locations">Locais</button>
+            <button id="btn-periods">Períodos</button>
+            <button id="btn-types">Tipos</button>
+            <button id="btn-objects">Objetos</button>
+            <button id="btn-report">Relatório</button>
+            <button id="btn-reserve">Reservar</button>
+            <button id="btn-admin">Administração</button>
+            <button id="btn-exit">Sair</button>
+        </div>
+        
+        <div id="reserve-section" class="section hidden">
+            <h2>Reservar Equipamento</h2>
+            <div id="step1">
+                <div class="form-group">
+                    <label for="start-time">Horário Inicial:</label>
+                    <input type="time" id="start-time" required>
+                </div>
+                <div class="form-group">
+                    <label for="end-time">Horário Final:</label>
+                    <input type="time" id="end-time" required>
+                </div>
+                <div class="clearfix">
+                    <button id="btn-step1-next" class="btn-next">Avançar</button>
+                </div>
+            </div>
+            
+            <div id="step2" class="hidden">
+                <h3>Selecione o tipo de equipamento</h3>
+                <div class="equipment-options">
+                    <div class="equipment-option" data-type="sound-box">
+                        <div class="equipment-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+                                <circle cx="12" cy="14" r="4"></circle>
+                                <line x1="12" y1="6" x2="12" y2="6"></line>
+                            </svg>
+                        </div>
+                        <h4>Caixa de Som</h4>
+                    </div>
+                    <div class="equipment-option" data-type="loan">
+                        <div class="equipment-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                            </svg>
+                        </div>
+                        <h4>Empréstimos</h4>
+                    </div>
+                    <div class="equipment-option" data-type="ipad">
+                        <div class="equipment-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+                                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                            </svg>
+                        </div>
+                        <h4>iPads</h4>
+                    </div>
+                    <div class="equipment-option" data-type="notebook">
+                        <div class="equipment-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                <line x1="2" y1="20" x2="22" y2="20"></line>
+                            </svg>
+                        </div>
+                        <h4>Notebooks</h4>
+                    </div>
+                    <div class="equipment-option" data-type="projector">
+                        <div class="equipment-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="7 5 12 2 17 5 17 15 12 18 7 15 7 5"></polygon>
+                                <polyline points="12 18 12 22"></polyline>
+                                <line x1="7" y1="15" x2="17" y2="15"></line>
+                            </svg>
+                        </div>
+                        <h4>Projetor</h4>
+                    </div>
+                    <div class="equipment-option" data-type="room">
+                        <div class="equipment-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                            </svg>
+                        </div>
+                        <h4>Sala</h4>
+                    </div>
+                </div>
+                <div class="clearfix" style="margin-top: 20px;">
+                    <button id="btn-step2-next" class="btn-next" disabled>Avançar</button>
+                </div>
+            </div>
+            
+            <div id="step2-5" class="hidden">
+                <h3 id="equipment-selection-title">Selecione os Equipamentos</h3>
+                <div id="equipment-selection-container">
+                    <!-- Conteúdo será gerado dinamicamente -->
+                </div>
+                <div id="selection-summary" style="margin: 15px 0; font-weight: bold; color: #333;">
+                    Nenhum equipamento selecionado
+                </div>
+                <div class="clearfix" style="margin-top: 20px;">
+                    <button id="btn-step2-5-back" class="btn-back">Voltar</button>
+                    <button id="btn-step2-5-next" class="btn-next" disabled>Avançar</button>
+                </div>
+            </div>
+            
+            <div id="step3" class="hidden">
+                <h3>Informações Adicionais</h3>
+                <div class="form-group">
+                    <label for="location">Local que vai usar:</label>
+                    <select id="location" required>
+                        <option value="">Selecione um local</option>
+                        <option value="sala1">Sala 101</option>
+                        <option value="sala2">Sala 102</option>
+                        <option value="sala3">Sala 103</option>
+                        <option value="lab1">Laboratório 1</option>
+                        <option value="lab2">Laboratório 2</option>
+                        <option value="auditorio">Auditório</option>
+                        <!-- Opções serão adicionadas pelo administrador -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="course">Curso:</label>
+                    <select id="course" required>
+                        <option value="">Selecione um curso</option>
+                        <option value="computacao">Ciência da Computação</option>
+                        <option value="engenharia">Engenharia</option>
+                        <option value="administracao">Administração</option>
+                        <option value="medicina">Medicina</option>
+                        <option value="direito">Direito</option>
+                        <!-- Opções serão adicionadas pelo administrador -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="requester">Solicitante:</label>
+                    <select id="requester" required>
+                        <option value="">Selecione um solicitante</option>
+                        <option value="professor">Professor</option>
+                        <option value="coordenador">Coordenador</option>
+                        <option value="aluno">Aluno</option>
+                        <option value="funcionario">Funcionário</option>
+                        <!-- Opções serão adicionadas pelo administrador -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="observations">Observações:</label>
+                    <textarea id="observations" rows="4" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;"></textarea>
+                </div>
+                <div class="clearfix" style="margin-top: 20px;">
+                    <button id="btn-finish" class="btn-next">Finalizar Reserva</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Mostrar a seção de reserva quando a página carrega
+        window.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('reserve-section').classList.remove('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            
+            // Adicionar efeito de destaque ao botão Reservar
+            const reserveBtn = document.getElementById('btn-reserve');
+            reserveBtn.style.backgroundColor = '#2ecc71';
+            reserveBtn.style.transform = 'scale(1.05)';
+            reserveBtn.style.transition = 'all 0.3s';
+            
+            // Verificar se há um parâmetro de data na URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const dateParam = urlParams.get('date');
+            
+            if (dateParam) {
+                // Formatar a data para exibição (YYYY-MM-DD para DD/MM/YYYY)
+                const [year, month, day] = dateParam.split('-');
+                const formattedDate = `${day}/${month}/${year}`;
+                
+                // Criar e mostrar um toast informativo
+                showToast(`Reserva para ${formattedDate}`, 'info');
+                
+                // Preencher um campo oculto com a data selecionada
+                const dateField = document.createElement('input');
+                dateField.type = 'hidden';
+                dateField.id = 'selected-date';
+                dateField.value = dateParam;
+                document.getElementById('step1').appendChild(dateField);
+                
+                // Adicionar um indicador visual da data selecionada
+                const dateIndicator = document.createElement('div');
+                dateIndicator.className = 'date-indicator';
+                dateIndicator.innerHTML = `<strong>Data selecionada:</strong> ${formattedDate}`;
+                document.getElementById('step1').insertBefore(dateIndicator, document.getElementById('step1').firstChild);
+            }
+        });
+        
+        // Variáveis para seleção de equipamentos numerados
+        let selectedEquipmentNumbers = [];
+        
+        // Função para configurar a seleção de equipamentos numerados
+        function setupEquipmentSelection(equipmentType) {
+            const container = document.getElementById('equipment-selection-container');
+            const title = document.getElementById('equipment-selection-title');
+            const summary = document.getElementById('selection-summary');
+            
+            selectedEquipmentNumbers = [];
+            
+            if (equipmentType === 'notebook') {
+                title.textContent = 'Selecione os Notebooks (1-40)';
+                generateEquipmentGrid(container, 40, 'Notebook');
+            } else if (equipmentType === 'ipad') {
+                title.textContent = 'Selecione os iPads (1-30)';
+                generateEquipmentGrid(container, 30, 'iPad');
+            }
+            
+            updateSelectionSummary();
+        }
+        
+        // Função para gerar a grade de equipamentos
+        function generateEquipmentGrid(container, maxNumber, equipmentName) {
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= maxNumber; i++) {
+                const item = document.createElement('div');
+                item.className = 'equipment-item';
+                item.setAttribute('data-number', i);
+                item.textContent = `${equipmentName} ${i}`;
+                
+                item.addEventListener('click', function() {
+                    const number = parseInt(this.getAttribute('data-number'));
+                    
+                    if (this.classList.contains('selected')) {
+                        // Desselecionar
+                        this.classList.remove('selected');
+                        selectedEquipmentNumbers = selectedEquipmentNumbers.filter(n => n !== number);
+                    } else {
+                        // Selecionar
+                        this.classList.add('selected');
+                        selectedEquipmentNumbers.push(number);
+                        selectedEquipmentNumbers.sort((a, b) => a - b);
+                    }
+                    
+                    updateSelectionSummary();
+                });
+                
+                container.appendChild(item);
+            }
+        }
+        
+        // Função para atualizar o resumo da seleção
+        function updateSelectionSummary() {
+            const summary = document.getElementById('selection-summary');
+            const button = document.getElementById('btn-step2-5-next');
+            
+            if (selectedEquipmentNumbers.length > 0) {
+                summary.textContent = `Selecionados: ${selectedEquipmentNumbers.join(', ')} (${selectedEquipmentNumbers.length} equipamento${selectedEquipmentNumbers.length > 1 ? 's' : ''})`;
+                button.disabled = false;
+            } else {
+                summary.textContent = 'Nenhum equipamento selecionado';
+                button.disabled = true;
+            }
+        }
+
+        
+        // Event listener para avançar do step2.5
+        document.getElementById('btn-step2-5-next').addEventListener('click', function() {
+            if (selectedEquipmentNumbers.length > 0) {
+                fadeOut(document.getElementById('step2-5'), function() {
+                    document.getElementById('step2-5').classList.add('hidden');
+                    document.getElementById('step3').classList.remove('hidden');
+                    fadeIn(document.getElementById('step3'));
+                    
+                    // Atualizar indicador de progresso
+                    updateProgressBar(3);
+                    
+                    // Mostrar mensagem de confirmação
+                    const equipmentType = selectedEquipment.getAttribute('data-type');
+                    const equipmentName = equipmentType === 'notebook' ? 'Notebooks' : 'iPads';
+                    showToast(`${equipmentName} selecionados: ${selectedEquipmentNumbers.join(', ')}`, 'success');
+                });
+            }
+        });
+        
+        // Event listener para voltar do step2.5
+        document.getElementById('btn-step2-5-back').addEventListener('click', function() {
+            fadeOut(document.getElementById('step2-5'), function() {
+                document.getElementById('step2-5').classList.add('hidden');
+                document.getElementById('step2').classList.remove('hidden');
+                fadeIn(document.getElementById('step2'));
+                
+                // Atualizar indicador de progresso
+                updateProgressBar(2);
+            });
+        });
+        
+        // Botões do menu principal
+        document.getElementById('btn-reserve').addEventListener('click', function() {
+            document.getElementById('reserve-section').classList.remove('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+            
+            // Resetar formulário
+            resetForm();
+        });
+        
+        // Removido botão Menu Principal
+        
+        document.getElementById('btn-calendar').addEventListener('click', function() {
+            // Redirecionar para a página de calendário
+            window.location.href = 'calendario.html';
+        });
+        
+        document.getElementById('btn-report').addEventListener('click', function() {
+            // Redirecionar para a página de relatório
+            window.location.href = 'relatorio.html';
+        });
+        
+        document.getElementById('btn-exit').addEventListener('click', function() {
+            // Redirecionar para a página inicial
+            window.location.href = 'Inicio.html';
+        });
+        
+        document.getElementById('btn-admin').addEventListener('click', function() {
+            // Redirecionar para a página de administração
+            window.location.href = 'admin.html';
+        });
+        
+        // Navegação entre etapas com animação
+        document.getElementById('btn-step1-next').addEventListener('click', function() {
+            const startTime = document.getElementById('start-time').value;
+            const endTime = document.getElementById('end-time').value;
+            const startTimeInput = document.getElementById('start-time');
+            const endTimeInput = document.getElementById('end-time');
+            
+            // Validação com feedback visual
+            let isValid = true;
+            
+            if (!startTime) {
+                startTimeInput.style.borderColor = '#e74c3c';
+                startTimeInput.style.animation = 'shake 0.5s';
+                isValid = false;
+            } else {
+                startTimeInput.style.borderColor = '#2ecc71';
+            }
+            
+            if (!endTime) {
+                endTimeInput.style.borderColor = '#e74c3c';
+                endTimeInput.style.animation = 'shake 0.5s';
+                isValid = false;
+            } else {
+                endTimeInput.style.borderColor = '#2ecc71';
+            }
+            
+            // Validar se horário final é maior que inicial
+            if (startTime && endTime && startTime >= endTime) {
+                showToast('O horário final deve ser maior que o inicial', 'error');
+                endTimeInput.style.borderColor = '#e74c3c';
+                isValid = false;
+            }
+            
+            if (isValid) {
+                // Transição com fade
+                fadeOut(document.getElementById('step1'), function() {
+                    document.getElementById('step1').classList.add('hidden');
+                    document.getElementById('step2').classList.remove('hidden');
+                    fadeIn(document.getElementById('step2'));
+                    
+                    // Atualizar indicador de progresso
+                    updateProgressBar(2);
+                });
+            } else {
+                // Mostrar mensagem de erro com toast em vez de alert
+                if (!startTime || !endTime) {
+                    showToast('Por favor, preencha os horários inicial e final', 'error');
+                }
+            }
+        });
+        
+        // Função para animação de fade out
+        function fadeOut(element, callback) {
+            let opacity = 1;
+            const timer = setInterval(function() {
+                if (opacity <= 0.1) {
+                    clearInterval(timer);
+                    element.style.opacity = '0';
+                    if (callback) callback();
+                }
+                element.style.opacity = opacity;
+                opacity -= 0.1;
+            }, 30);
+        }
+        
+        // Função para animação de fade in
+        function fadeIn(element) {
+            let opacity = 0;
+            element.style.opacity = opacity;
+            const timer = setInterval(function() {
+                if (opacity >= 1) {
+                    clearInterval(timer);
+                }
+                element.style.opacity = opacity;
+                opacity += 0.1;
+            }, 30);
+        }
+        
+        // Função para mostrar mensagens toast
+        function showToast(message, type = 'info') {
+            // Remover toast anterior se existir
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            // Criar novo toast
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.classList.add(type);
+            toast.textContent = message;
+            
+            // Adicionar ao corpo do documento
+            document.body.appendChild(toast);
+            
+            // Animar entrada
+            setTimeout(() => {
+                toast.style.transform = 'translateY(0)';
+                toast.style.opacity = '1';
+            }, 10);
+            
+            // Remover após 3 segundos
+            setTimeout(() => {
+                toast.style.transform = 'translateY(-20px)';
+                toast.style.opacity = '0';
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+        
+        // Adicionar barra de progresso
+        function createProgressBar() {
+            const progressContainer = document.createElement('div');
+            progressContainer.className = 'progress-container';
+            progressContainer.innerHTML = `
+                <div class="progress-bar">
+                    <div class="progress"></div>
+                </div>
+                <div class="progress-steps">
+                    <div class="step active">Horários</div>
+                    <div class="step">Equipamento</div>
+                    <div class="step">Detalhes</div>
+                </div>
+            `;
+            
+            // Inserir antes da seção de reserva
+            const reserveSection = document.getElementById('reserve-section');
+            reserveSection.parentNode.insertBefore(progressContainer, reserveSection);
+        }
+        
+        // Atualizar barra de progresso
+        function updateProgressBar(step) {
+            const progress = document.querySelector('.progress');
+            const steps = document.querySelectorAll('.step');
+            
+            // Atualizar largura da barra
+            progress.style.width = ((step - 1) / (steps.length - 1) * 100) + '%';
+            
+            // Atualizar estados dos passos
+            steps.forEach((stepEl, index) => {
+                if (index < step) {
+                    stepEl.classList.add('active');
+                } else {
+                    stepEl.classList.remove('active');
+                }
+            });
+        }
+        
+        // Criar barra de progresso quando o DOM estiver pronto
+        document.addEventListener('DOMContentLoaded', createProgressBar);
+        
+        // Seleção de equipamento
+        const equipmentOptions = document.querySelectorAll('.equipment-option');
+        let selectedEquipment = null;
+        
+        equipmentOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                // Remover seleção anterior
+                if (selectedEquipment) {
+                    selectedEquipment.classList.remove('selected');
+                }
+                
+                // Selecionar novo equipamento
+                this.classList.add('selected');
+                selectedEquipment = this;
+                
+                // Verificar se é notebook ou iPad para mostrar seleção específica
+                const equipmentType = this.getAttribute('data-type');
+                if (equipmentType === 'notebook' || equipmentType === 'ipad') {
+                    // Para notebooks e iPads, habilitar botão para ir ao step2.5
+                    document.getElementById('btn-step2-next').disabled = false;
+                    document.getElementById('btn-step2-next').textContent = 'Selecionar Equipamentos';
+                } else {
+                    // Para outros equipamentos, ir direto ao step3
+                    document.getElementById('btn-step2-next').disabled = false;
+                    document.getElementById('btn-step2-next').textContent = 'Avançar';
+                }
+            });
+        });
+        
+        // Avançar após selecionar equipamento com animação
+        document.getElementById('btn-step2-next').addEventListener('click', function() {
+            if (selectedEquipment) {
+                const equipmentType = selectedEquipment.getAttribute('data-type');
+                
+                if (equipmentType === 'notebook' || equipmentType === 'ipad') {
+                    // Ir para step2.5 para seleção específica
+                    fadeOut(document.getElementById('step2'), function() {
+                        document.getElementById('step2').classList.add('hidden');
+                        setupEquipmentSelection(equipmentType);
+                        document.getElementById('step2-5').classList.remove('hidden');
+                        fadeIn(document.getElementById('step2-5'));
+                        
+                        // Atualizar indicador de progresso
+                        updateProgressBar(2.5);
+                    });
+                } else {
+                    // Ir direto para step3
+                    fadeOut(document.getElementById('step2'), function() {
+                        document.getElementById('step2').classList.add('hidden');
+                        document.getElementById('step3').classList.remove('hidden');
+                        fadeIn(document.getElementById('step3'));
+                        
+                        // Atualizar indicador de progresso
+                        updateProgressBar(3);
+                        
+                        // Mostrar mensagem de confirmação
+                        const equipmentName = selectedEquipment.querySelector('h4').textContent;
+                        showToast(`Equipamento selecionado: ${equipmentName}`, 'success');
+                    });
+                }
+            }
+        });
+        
+        // Finalizar reserva
+        document.getElementById('btn-finish').addEventListener('click', async function() {
+            const locationSelect = document.getElementById('location');
+            const location = locationSelect.options[locationSelect.selectedIndex].text;
+            const courseSelect = document.getElementById('course');
+            const course = courseSelect.options[courseSelect.selectedIndex].text;
+            const requesterSelect = document.getElementById('requester');
+            const requester = requesterSelect.options[requesterSelect.selectedIndex].text;
+            const observations = document.getElementById('observations').value;
+            
+            // Obter a data selecionada, se disponível
+            const selectedDateElement = document.getElementById('selected-date');
+            let selectedDate;
+            
+            // Verificar se o elemento existe e tem um valor
+            if (selectedDateElement && selectedDateElement.value) {
+                selectedDate = selectedDateElement.value;
+            } else {
+                // Verificar se há um parâmetro de data na URL
+                const urlParams = new URLSearchParams(window.location.search);
+                selectedDate = urlParams.get('date');
+                
+                // Se ainda não tiver data, usar a data atual formatada como YYYY-MM-DD
+                if (!selectedDate) {
+                    const today = new Date();
+                    const year = today.getFullYear();
+                    const month = String(today.getMonth() + 1).padStart(2, '0');
+                    const day = String(today.getDate()).padStart(2, '0');
+                    selectedDate = `${year}-${month}-${day}`;
+                }
+            }
+            
+            // Formatar a data para exibição, se disponível
+            let formattedDate = '';
+            if (selectedDate) {
+                const [year, month, day] = selectedDate.split('-');
+                formattedDate = `${day}/${month}/${year}`;
+            }
+            
+            if (location && course && requester) {
+                // Coletar todos os dados do formulário
+                const startTime = document.getElementById('start-time').value;
+                const endTime = document.getElementById('end-time').value;
+                const equipmentType = selectedEquipment.getAttribute('data-type');
+                const equipmentName = selectedEquipment.querySelector('h4').textContent;
+                
+                // Verificar se já existe uma reserva para o mesmo local, data e horário
+                const existingReservations = JSON.parse(localStorage.getItem('reservations') || '[]');
+                
+                // Converter horários para minutos para facilitar comparação
+                function timeToMinutes(timeStr) {
+                    const [hours, minutes] = timeStr.split(':').map(Number);
+                    return hours * 60 + minutes;
+                }
+                
+
+                
+
+                
+                const newStartMinutes = timeToMinutes(startTime);
+                const newEndMinutes = timeToMinutes(endTime);
+                
+                // Verificar conflitos
+                const hasConflict = existingReservations.some(reservation => {
+                    if (reservation.date === selectedDate && reservation.location === location) {
+                        const existingStartMinutes = timeToMinutes(reservation.startTime);
+                        const existingEndMinutes = timeToMinutes(reservation.endTime);
+                        
+                        // Verificar se há sobreposição de horários
+                        return (newStartMinutes < existingEndMinutes && newEndMinutes > existingStartMinutes);
+                    }
+                    return false;
+                });
+                
+                if (hasConflict) {
+                    showToast(`Já existe uma reserva para o local "${location}" nesta data e horário. Por favor, escolha outro local ou horário.`, 'error');
+                    return; // Interromper a execução
+                }
+                
+                // Criar objeto de dados da reserva
+                let finalEquipmentName = equipmentName;
+                
+                // Se foram selecionados equipamentos numerados, incluir na descrição
+                if ((equipmentType === 'notebook' || equipmentType === 'ipad') && selectedEquipmentNumbers.length > 0) {
+                    const equipmentTypeName = equipmentType === 'notebook' ? 'Notebooks' : 'iPads';
+                    finalEquipmentName = `${equipmentTypeName}: ${selectedEquipmentNumbers.join(', ')}`;
+                }
+                
+                const reservationData = {
+                    date: selectedDate,
+                    startTime: startTime,
+                    endTime: endTime,
+                    equipmentType: equipmentType,
+                    equipmentName: finalEquipmentName,
+                    location: location,
+                    course: course,
+                    requester: requester,
+                    observations: observations,
+                    selectedNumbers: (equipmentType === 'notebook' || equipmentType === 'ipad') ? selectedEquipmentNumbers : null
+                };
+                
+                try {
+                    // Simular criação da reserva localmente
+                    const reservationId = 'RES' + Date.now();
+                    
+                    // Criar objeto da reserva com ID
+                    const newReservation = {
+                        ...reservationData,
+                        id: reservationId,
+                        status: 'pendente',
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    // Salvar no localStorage para simular persistência
+                    let existingReservations = JSON.parse(localStorage.getItem('reservations') || '[]');
+                    existingReservations.push(newReservation);
+                    localStorage.setItem('reservations', JSON.stringify(existingReservations));
+                    
+                    const result = { id: reservationId, success: true };
+                    
+                    // Exibir confirmação com animação
+                    const reserveSection = document.getElementById('reserve-section');
+                    reserveSection.innerHTML = `
+                        <div style="text-align: center; padding: 40px;">
+                            <h2 style="color: #2ecc71;">Reserva Realizada com Sucesso!</h2>
+                            <div style="margin: 20px 0;">
+                                <svg width="80" height="80" viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="11" fill="#2ecc71" />
+                                    <path d="M7 13l3 3 7-7" stroke="white" stroke-width="2" fill="none" />
+                                </svg>
+                            </div>
+                            <div style="margin: 20px 0; background-color: #f9f9f9; padding: 20px; border-radius: 5px; text-align: left;">
+                                ${selectedDate ? `<p><strong>Data:</strong> ${formattedDate}</p>` : ''}
+                                <p><strong>Equipamento:</strong> ${equipmentName}</p>
+                                <p><strong>Horário:</strong> ${startTime} - ${endTime}</p>
+                                <p><strong>Local:</strong> ${document.getElementById('location').options[document.getElementById('location').selectedIndex].text}</p>
+                                <p><strong>Curso:</strong> ${document.getElementById('course').options[document.getElementById('course').selectedIndex].text}</p>
+                                <p><strong>Solicitante:</strong> ${document.getElementById('requester').options[document.getElementById('requester').selectedIndex].text}</p>
+                                ${observations ? `<p><strong>Observações:</strong> ${observations}</p>` : ''}
+                                <p><strong>Status:</strong> Pendente de aprovação</p>
+                                <p><strong>ID da Reserva:</strong> ${result.id || 'N/A'}</p>
+                            </div>
+                            <button id="btn-new-reservation" style="background-color: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; margin-top: 20px;">Nova Reserva</button>
+                            <button id="btn-back-calendar" style="background-color: #2980b9; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; margin-top: 20px; margin-left: 10px;">Voltar ao Calendário</button>
+                        </div>
+                    `;
+                    
+                    // Adicionar evento para o botão de nova reserva
+                    document.getElementById('btn-new-reservation').addEventListener('click', function() {
+                        window.location.reload();
+                    });
+                    
+                    // Adicionar evento para o botão de voltar ao calendário
+                    document.getElementById('btn-back-calendar').addEventListener('click', function() {
+                        // Redirecionar para a página de calendário com a data da reserva como parâmetro
+                        window.location.href = `calendario.html?date=${selectedDate}`;
+                    });
+                    
+                    // Mostrar toast de sucesso
+                    showToast('Reserva criada com sucesso!', 'success');
+                    
+                } catch (error) {
+                    console.error('Erro ao criar reserva:', error);
+                    showToast(error.message || 'Erro ao criar reserva. Tente novamente.', 'error');
+                }
+            } else {
+                showToast('Por favor, preencha todos os campos obrigatórios.', 'error');
+            }
+        });
+        
+        // Função para resetar o formulário
+        function resetForm() {
+            // Resetar campos
+            document.getElementById('start-time').value = '';
+            document.getElementById('end-time').value = '';
+            document.getElementById('location').value = '';
+            document.getElementById('course').value = '';
+            document.getElementById('requester').value = '';
+            document.getElementById('observations').value = '';
+            
+            // Resetar estilos
+            document.querySelectorAll('input, select, textarea').forEach(field => {
+                field.style.borderColor = '#ddd';
+                field.style.boxShadow = 'none';
+            });
+            
+            // Resetar seleção de equipamento
+            if (selectedEquipment) {
+                selectedEquipment.classList.remove('selected');
+                selectedEquipment = null;
+            }
+            document.getElementById('btn-step2-next').disabled = true;
+            
+            // Resetar barra de progresso
+            updateProgressBar(1);
+        }
+        
+        // Adicionar animações e interatividade aos campos
+        const formFields = document.querySelectorAll('select, textarea, input');
+        formFields.forEach(field => {
+            field.addEventListener('focus', function() {
+                this.style.boxShadow = '0 0 5px #3498db';
+                this.style.transition = 'all 0.3s';
+            });
+            
+            field.addEventListener('blur', function() {
+                this.style.boxShadow = 'none';
+                
+                // Validar campo ao sair
+                if (this.hasAttribute('required') && !this.value) {
+                    this.style.borderColor = '#e74c3c';
+                } else if (this.value) {
+                    this.style.borderColor = '#2ecc71';
+                } else {
+                    this.style.borderColor = '#ddd';
+                }
+            });
+            
+            if (field.tagName === 'SELECT') {
+                field.addEventListener('change', function() {
+                    if (this.value) {
+                        this.style.borderColor = '#2ecc71';
+                        // Animar o campo selecionado
+                        this.style.transform = 'scale(1.02)';
+                        setTimeout(() => {
+                            this.style.transform = 'scale(1)';
+                        }, 200);
+                    } else {
+                        this.style.borderColor = '#ddd';
+                    }
+                });
+            }
+        });
+        
+        // Adicionar validação em tempo real para os campos de horário
+        document.getElementById('start-time').addEventListener('input', function() {
+            validateTimes();
+        });
+        document.getElementById('end-time').addEventListener('input', function() {
+            validateTimes();
+        });
+        
+        // Nota: Campo de data não existe no formulário atual
+        
+        function validateTimes() {
+            const startTime = document.getElementById('start-time').value;
+            const endTime = document.getElementById('end-time').value;
+            const nextButton = document.getElementById('btn-step1-next');
+            
+            if (startTime && endTime) {
+                if (startTime >= endTime) {
+                    document.getElementById('end-time').style.borderColor = '#e74c3c';
+                    nextButton.disabled = true;
+                    nextButton.style.opacity = '0.5';
+                } else {
+                    document.getElementById('start-time').style.borderColor = '#2ecc71';
+                    document.getElementById('end-time').style.borderColor = '#2ecc71';
+                    nextButton.disabled = false;
+                    nextButton.style.opacity = '1';
+                }
+            } else {
+                nextButton.disabled = false;
+                nextButton.style.opacity = '1';
+            }
+        }
+        
+        // Adicionar validação em tempo real para os campos do passo 3
+        document.querySelectorAll('#step3 select').forEach(select => {
+            select.addEventListener('change', validateStep3);
+        });
+        
+        function validateStep3() {
+            const location = document.getElementById('location').value;
+            const course = document.getElementById('course').value;
+            const requester = document.getElementById('requester').value;
+            const finishButton = document.getElementById('btn-finish');
+            
+            if (location && course && requester) {
+                finishButton.disabled = false;
+                finishButton.style.opacity = '1';
+                finishButton.style.transform = 'scale(1.05)';
+            } else {
+                finishButton.disabled = true;
+                finishButton.style.opacity = '0.5';
+                finishButton.style.transform = 'scale(1)';
+            }
+        }
+        
+        // Inicializar validação
+        document.addEventListener('DOMContentLoaded', function() {
+            validateStep3();
+            document.getElementById('btn-finish').disabled = true;
+            document.getElementById('btn-finish').style.opacity = '0.5';
+        });
+    </script>
+</body>
+</html>

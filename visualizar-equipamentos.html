@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipamentos Reais - Sistema de Reservas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .categories {
+            padding: 30px;
+        }
+        
+        .category {
+            margin-bottom: 40px;
+        }
+        
+        .category-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .category-icon {
+            width: 30px;
+            height: 30px;
+            background: #3498db;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .equipment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .equipment-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .equipment-card:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .equipment-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .equipment-description {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        .equipment-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .quantity-info {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .quantity-item {
+            text-align: center;
+        }
+        
+        .quantity-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .quantity-label {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+        }
+        
+        .available {
+            color: #27ae60;
+        }
+        
+        .unavailable {
+            color: #e74c3c;
+        }
+        
+        .total {
+            color: #3498db;
+        }
+        
+        .status-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-available {
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+        
+        .status-partial {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-unavailable {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .equipment-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏫 Equipamentos Reais</h1>
+            <p>Sistema de Reservas - Colégio Marista</p>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number">22</div>
+                <div class="stat-label">Tipos de Equipamentos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">317</div>
+                <div class="stat-label">Total de Itens</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">274</div>
+                <div class="stat-label">Itens Disponíveis</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">43</div>
+                <div class="stat-label">Itens em Uso</div>
+            </div>
+        </div>
+        
+        <div class="categories">
+            <!-- Equipamentos de Informática -->
+            <div class="category">
+                <div class="category-title">
+                    <div class="category-icon">💻</div>
+                    Equipamentos de Informática
+                </div>
+                <div class="equipment-grid">
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Notebook Dell Inspiron 15 3000</div>
+                        <div class="equipment-description">Intel Core i5, 8GB RAM, 256GB SSD</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">25</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">20</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">5</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Notebook Lenovo ThinkPad E14</div>
+                        <div class="equipment-description">Intel Core i7, 16GB RAM, 512GB SSD</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">15</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">12</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">3</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">iPad Air 10.9"</div>
+                        <div class="equipment-description">iPad Air com Apple Pencil para atividades educacionais</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">20</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">18</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">2</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Chromebook Acer CB314</div>
+                        <div class="equipment-description">Chromebook para navegação e aplicativos web</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">30</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">25</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">5</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Equipamentos de Projeção -->
+            <div class="category">
+                <div class="category-title">
+                    <div class="category-icon">📽️</div>
+                    Equipamentos de Projeção
+                </div>
+                <div class="equipment-grid">
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Projetor Epson PowerLite X41+</div>
+                        <div class="equipment-description">Projetor XGA 3600 lumens</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">12</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">10</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">2</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Projetor BenQ MX550</div>
+                        <div class="equipment-description">Projetor XGA 3600 lumens com HDMI</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">8</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">6</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">2</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Smart TV Samsung 65"</div>
+                        <div class="equipment-description">Smart TV 4K para apresentações</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">6</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">5</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">1</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Equipamentos de Áudio -->
+            <div class="category">
+                <div class="category-title">
+                    <div class="category-icon">🔊</div>
+                    Equipamentos de Áudio
+                </div>
+                <div class="equipment-grid">
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Caixa de Som JBL PartyBox 100</div>
+                        <div class="equipment-description">Caixa amplificada com Bluetooth</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">8</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">7</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">1</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Microfone Sem Fio Shure SM58</div>
+                        <div class="equipment-description">Microfone profissional sem fio</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">10</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">8</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">2</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Mesa de Som Yamaha MG10XU</div>
+                        <div class="equipment-description">Mesa de som 10 canais com efeitos</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">4</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">3</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">1</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Equipamentos de Laboratório -->
+            <div class="category">
+                <div class="category-title">
+                    <div class="category-icon">🔬</div>
+                    Equipamentos de Laboratório
+                </div>
+                <div class="equipment-grid">
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Microscópio Biológico Bioval L1000A</div>
+                        <div class="equipment-description">Microscópio binocular 1000x</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">15</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">13</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">2</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Balança Analítica Shimadzu AY220</div>
+                        <div class="equipment-description">Balança de precisão 0.1mg</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">6</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">5</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">1</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">pHmetro Digital Hanna HI-2020</div>
+                        <div class="equipment-description">Medidor de pH digital portátil</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">8</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">7</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">1</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Equipamentos Esportivos -->
+            <div class="category">
+                <div class="category-title">
+                    <div class="category-icon">⚽</div>
+                    Equipamentos Esportivos
+                </div>
+                <div class="equipment-grid">
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Bola de Basquete Spalding NBA</div>
+                        <div class="equipment-description">Bola oficial de basquete</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">20</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">18</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">2</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Bola de Vôlei Mikasa MVA200</div>
+                        <div class="equipment-description">Bola oficial de vôlei</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">15</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">14</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">1</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Kit Tênis de Mesa Butterfly</div>
+                        <div class="equipment-description">Raquetes e bolas de tênis de mesa</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">10</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">9</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">1</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Equipamentos de Fotografia -->
+            <div class="category">
+                <div class="category-title">
+                    <div class="category-icon">📷</div>
+                    Equipamentos de Fotografia
+                </div>
+                <div class="equipment-grid">
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Câmera Canon EOS Rebel T7i</div>
+                        <div class="equipment-description">Câmera DSLR com lente 18-55mm</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">5</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">4</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">1</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Tripé Manfrotto Element MII</div>
+                        <div class="equipment-description">Tripé profissional para câmeras</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">8</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">7</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">1</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Iluminador LED Godox SL-60W</div>
+                        <div class="equipment-description">Iluminador LED para estúdio</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">6</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">5</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">1</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Equipamentos de Robótica -->
+            <div class="category">
+                <div class="category-title">
+                    <div class="category-icon">🤖</div>
+                    Equipamentos de Robótica
+                </div>
+                <div class="equipment-grid">
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Kit LEGO Mindstorms EV3</div>
+                        <div class="equipment-description">Kit completo de robótica educacional</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">12</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">10</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">2</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Arduino Uno R3 Starter Kit</div>
+                        <div class="equipment-description">Kit iniciante Arduino com sensores</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">25</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">22</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">3</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equipment-card">
+                        <div class="status-badge status-partial">Parcial</div>
+                        <div class="equipment-name">Raspberry Pi 4 Model B</div>
+                        <div class="equipment-description">Computador single-board para projetos</div>
+                        <div class="equipment-stats">
+                            <div class="quantity-info">
+                                <div class="quantity-item">
+                                    <span class="quantity-number total">20</span>
+                                    <span class="quantity-label">Total</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number available">18</span>
+                                    <span class="quantity-label">Disponível</span>
+                                </div>
+                                <div class="quantity-item">
+                                    <span class="quantity-number unavailable">2</span>
+                                    <span class="quantity-label">Em Uso</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 Sistema de Reservas - Colégio Marista | Equipamentos Reais Implementados</p>
+        </div>
+    </div>
+</body>
+</html>

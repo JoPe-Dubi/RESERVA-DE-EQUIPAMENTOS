@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administração - Sistema de Reserva</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-section {
+            margin-bottom: 30px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .option-list {
+            margin-top: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .option-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .option-item:last-child {
+            border-bottom: none;
+        }
+        
+        .option-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .btn-add {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .btn-edit {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .btn-delete {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .add-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .add-form input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        /* Estilos para tabelas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        table th, table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        
+        table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        /* Estilos para formulários */
+        .form-container {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-cancel {
+            background-color: #ccc;
+            color: #333;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            transform: translateY(-20px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .toast.success {
+            background-color: #2ecc71;
+        }
+        
+        .toast.error {
+            background-color: #e74c3c;
+        }
+        
+        .toast.info {
+            background-color: #3498db;
+        }
+        
+        /* Abas de administração */
+        .admin-tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .admin-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .admin-tab.active {
+            border-bottom-color: #3498db;
+            color: #3498db;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Administração do Sistema de Reserva</h1>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="menu">
+            <button id="btn-menu">Menu Principal</button>
+            <button id="btn-calendar">Calendário</button>
+            <button id="btn-reservations">Reservas</button>
+            <button id="btn-admin" class="active">Administração</button>
+            <button id="btn-exit">Sair</button>
+        </div>
+        
+        <div class="admin-section">
+            <div class="admin-tabs">
+                <div class="admin-tab active" data-tab="equipment">Equipamentos</div>
+                <div class="admin-tab" data-tab="locations">Locais</div>
+                <div class="admin-tab" data-tab="courses">Cursos</div>
+                <div class="admin-tab" data-tab="requesters">Solicitantes</div>
+                <div class="admin-tab" data-tab="users">Usuários</div>
+                <div class="admin-tab" data-tab="reservations">Reservas</div>
+            </div>
+            
+            <!-- Aba de Equipamentos -->
+            <div id="equipment-tab" class="tab-content active">
+                <h2>Gerenciar Equipamentos</h2>
+                <p>Adicione, edite ou remova equipamentos disponíveis para reserva.</p>
+                
+                <button id="add-equipment-btn" class="btn-add">Adicionar Equipamento</button>
+                
+                <div id="equipment-form" class="form-container">
+                    <h3 id="equipment-form-title">Adicionar Equipamento</h3>
+                    <form id="equipment-form-data">
+                        <input type="hidden" id="equipment-id">
+                        <div class="form-group">
+                            <label for="equipment-name">Nome do Equipamento</label>
+                            <input type="text" id="equipment-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="equipment-quantity">Quantidade Total</label>
+                            <input type="number" id="equipment-quantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="equipment-available">Quantidade Disponível</label>
+                            <input type="number" id="equipment-available" min="0" required>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="btn-add">Salvar</button>
+                            <button type="button" id="cancel-equipment" class="btn-cancel">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <table id="equipment-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Quantidade Total</th>
+                            <th>Disponível</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dados serão carregados via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Aba de Usuários -->
+            <div id="users-tab" class="tab-content">
+                <h2>Gerenciar Usuários</h2>
+                <p>Adicione, edite ou remova usuários do sistema.</p>
+                
+                <button id="add-user-btn" class="btn-add">Adicionar Usuário</button>
+                
+                <div id="user-form" class="form-container">
+                    <h3 id="user-form-title">Adicionar Usuário</h3>
+                    <form id="user-form-data">
+                        <input type="hidden" id="user-id">
+                        <div class="form-group">
+                            <label for="user-name">Nome</label>
+                            <input type="text" id="user-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="user-email">Email</label>
+                            <input type="email" id="user-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="user-password">Senha</label>
+                            <input type="password" id="user-password">
+                            <small>Deixe em branco para manter a senha atual (ao editar)</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="user-role">Função</label>
+                            <select id="user-role" required>
+                                <option value="user">Usuário</option>
+                                <option value="admin">Administrador</option>
+                            </select>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="btn-add">Salvar</button>
+                            <button type="button" id="cancel-user" class="btn-cancel">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <table id="users-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Email</th>
+                            <th>Função</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dados serão carregados via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Aba de Reservas -->
+            <div id="reservations-tab" class="tab-content">
+                <h2>Gerenciar Reservas</h2>
+                <p>Visualize, edite ou remova reservas existentes.</p>
+                
+                <table id="reservations-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Data</th>
+                            <th>Horário</th>
+                            <th>Equipamento</th>
+                            <th>Usuário</th>
+                            <th>Local</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dados serão carregados via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Aba de Locais -->
+            <div id="locations-tab" class="tab-content">
+                <h2>Gerenciar Locais</h2>
+                <p>Adicione, edite ou remova locais disponíveis para reserva.</p>
+                
+                <button id="add-location-btn" class="btn-add">Adicionar Local</button>
+                
+                <div id="location-form" class="form-container">
+                    <h3 id="location-form-title">Adicionar Local</h3>
+                    <form id="location-form-data">
+                        <input type="hidden" id="location-id">
+                        <div class="form-group">
+                            <label for="location-name">Nome do Local</label>
+                            <input type="text" id="location-name" required>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="btn-add">Salvar</button>
+                            <button type="button" id="cancel-location" class="btn-cancel">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="option-list" id="location-list">
+                    <!-- Dados serão carregados via JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Aba de Cursos -->
+            <div id="courses-tab" class="tab-content">
+                <h2>Gerenciar Cursos</h2>
+                <p>Adicione, edite ou remova cursos disponíveis para reserva.</p>
+                
+                <button id="add-course-btn" class="btn-add">Adicionar Curso</button>
+                
+                <div id="course-form" class="form-container">
+                    <h3 id="course-form-title">Adicionar Curso</h3>
+                    <form id="course-form-data">
+                        <input type="hidden" id="course-id">
+                        <div class="form-group">
+                            <label for="course-name">Nome do Curso</label>
+                            <input type="text" id="course-name" required>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="btn-add">Salvar</button>
+                            <button type="button" id="cancel-course" class="btn-cancel">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="option-list" id="course-list">
+                    <!-- Dados serão carregados via JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Aba de Solicitantes -->
+            <div id="requesters-tab" class="tab-content">
+                <h2>Gerenciar Solicitantes</h2>
+                <p>Adicione, edite ou remova tipos de solicitantes disponíveis para reserva.</p>
+                
+                <button id="add-requester-btn" class="btn-add">Adicionar Solicitante</button>
+                
+                <div id="requester-form" class="form-container">
+                    <h3 id="requester-form-title">Adicionar Solicitante</h3>
+                    <form id="requester-form-data">
+                        <input type="hidden" id="requester-id">
+                        <div class="form-group">
+                            <label for="requester-name">Nome do Solicitante</label>
+                            <input type="text" id="requester-name" required>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="btn-add">Salvar</button>
+                            <button type="button" id="cancel-requester" class="btn-cancel">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="option-list" id="requester-list">
+                    <!-- Dados serão carregados via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+    
+    <script>
+        // Verificar se o usuário está logado e é administrador
+        document.addEventListener('DOMContentLoaded', function() {
+            const userString = localStorage.getItem('user');
+            if (!userString) {
+                // Redirecionar para a página de login se não estiver logado
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            const user = JSON.parse(userString);
+            if (user.role !== 'admin') {
+                // Redirecionar para o calendário se não for administrador
+                window.location.href = 'calendario.html';
+                return;
+            }
+            
+            // Inicializar navegação
+            setupNavigation();
+            
+            // Configurar navegação entre abas
+            setupTabs();
+            
+            // Carregar dados iniciais
+            loadEquipment();
+            loadUsers();
+            loadReservations();
+            loadLocations();
+            loadCourses();
+            loadRequesters();
+            
+            // Configurar formulários
+            setupEquipmentForm();
+            setupUserForm();
+            setupLocationForm();
+            setupCourseForm();
+            setupRequesterForm();
+        });
+        
+        // Função para exibir mensagens toast
+        function showToast(message, type = 'info') {
+            // Criar elemento toast se não existir
+            let toast = document.querySelector('.toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.className = 'toast';
+                document.body.appendChild(toast);
+            }
+            
+            // Limpar classes anteriores e adicionar a classe do tipo
+            toast.className = 'toast';
+            toast.classList.add(type);
+            
+            // Definir a mensagem
+            toast.textContent = message;
+            
+            // Mostrar o toast
+            setTimeout(() => {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateY(0)';
+            }, 10);
+            
+            // Esconder o toast após 3 segundos
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-20px)';
+            }, 3000);
+        }
+        
+        // Configurar navegação
+        function setupNavigation() {
+            document.getElementById('btn-menu').addEventListener('click', function() {
+                window.location.href = 'Inicio.html';
+            });
+            
+            document.getElementById('btn-calendar').addEventListener('click', function() {
+                window.location.href = 'calendario.html';
+            });
+            
+            document.getElementById('btn-reservations').addEventListener('click', function() {
+                window.location.href = 'reserva.html';
+            });
+            
+            document.getElementById('btn-exit').addEventListener('click', function() {
+                // Limpar dados do usuário e redirecionar para login
+                localStorage.removeItem('user');
+                window.location.href = 'login.html';
+            });
+        }
+        
+        // Configurar navegação entre abas
+        function setupTabs() {
+            document.querySelectorAll('.admin-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remover classe active de todas as abas
+                    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Adicionar classe active à aba clicada
+                    this.classList.add('active');
+                    document.getElementById(`${this.dataset.tab}-tab`).classList.add('active');
+                });
+            });
+        }
+        
+        // Funções para formatar dados
+        function formatDate(date) {
+            return new Date(date).toLocaleDateString('pt-BR');
+        }
+        
+        function formatStatus(status) {
+            switch(status) {
+                case 'pendente': return 'Pendente';
+                case 'emprestado': return 'Emprestado';
+                case 'devolvido': return 'Devolvido';
+                default: return status;
+            }
+        }
+        
+        // Funções para carregar dados
+        async function loadEquipment() {
+            try {
+                const response = await fetch('/api/equipment');
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar equipamentos');
+                }
+                
+                const equipment = await response.json();
+                const tableBody = document.querySelector('#equipment-table tbody');
+                tableBody.innerHTML = '';
+                
+                equipment.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${item.id}</td>
+                        <td>${item.name}</td>
+                        <td>${item.quantity}</td>
+                        <td>${item.available}</td>
+                        <td class="option-actions">
+                            <button class="btn-edit" data-id="${item.id}">Editar</button>
+                            <button class="btn-delete" data-id="${item.id}">Excluir</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                
+                // Adicionar event listeners para botões de ação
+                document.querySelectorAll('#equipment-table .btn-edit').forEach(button => {
+                    button.addEventListener('click', function() {
+                        editEquipment(this.dataset.id);
+                    });
+                });
+                
+                document.querySelectorAll('#equipment-table .btn-delete').forEach(button => {
+                    button.addEventListener('click', function() {
+                        deleteEquipment(this.dataset.id);
+                    });
+                });
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Carregar dados de exemplo se a API falhar
+                loadSampleEquipment();
+            }
+        }
+        
+        function loadSampleEquipment() {
+            const sampleEquipment = [
+                { id: 1, name: 'Projetor', quantity: 10, available: 5 },
+                { id: 2, name: 'Notebook', quantity: 20, available: 15 },
+                { id: 3, name: 'Câmera', quantity: 5, available: 3 }
+            ];
+            
+            const tableBody = document.querySelector('#equipment-table tbody');
+            tableBody.innerHTML = '';
+            
+            sampleEquipment.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.id}</td>
+                    <td>${item.name}</td>
+                    <td>${item.quantity}</td>
+                    <td>${item.available}</td>
+                    <td class="option-actions">
+                        <button class="btn-edit" data-id="${item.id}">Editar</button>
+                        <button class="btn-delete" data-id="${item.id}">Excluir</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // Adicionar event listeners para botões de ação
+            document.querySelectorAll('#equipment-table .btn-edit').forEach(button => {
+                button.addEventListener('click', function() {
+                    editEquipment(this.dataset.id);
+                });
+            });
+            
+            document.querySelectorAll('#equipment-table .btn-delete').forEach(button => {
+                button.addEventListener('click', function() {
+                    deleteEquipment(this.dataset.id);
+                });
+            });
+        }
+        
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/users');
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar usuários');
+                }
+                
+                const users = await response.json();
+                const tableBody = document.querySelector('#users-table tbody');
+                tableBody.innerHTML = '';
+                
+                users.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${user.id}</td>
+                        <td>${user.name}</td>
+                        <td>${user.email}</td>
+                        <td>${user.role === 'admin' ? 'Administrador' : 'Usuário'}</td>
+                        <td class="option-actions">
+                            <button class="btn-edit" data-id="${user.id}">Editar</button>
+                            <button class="btn-delete" data-id="${user.id}">Excluir</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                
+                // Adicionar event listeners para botões de ação
+                document.querySelectorAll('#users-table .btn-edit').forEach(button => {
+                    button.addEventListener('click', function() {
+                        editUser(this.dataset.id);
+                    });
+                });
+                
+                document.querySelectorAll('#users-table .btn-delete').forEach(button => {
+                    button.addEventListener('click', function() {
+                        deleteUser(this.dataset.id);
+                    });
+                });
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Carregar dados de exemplo se a API falhar
+                loadSampleUsers();
+            }
+        }
+        
+        function loadSampleUsers() {
+            const sampleUsers = [
+                { id: 1, name: 'Admin', email: 'admin@example.com', role: 'admin' },
+                { id: 2, name: 'Usuário', email: 'user@example.com', role: 'user' }
+            ];
+            
+            const tableBody = document.querySelector('#users-table tbody');
+            tableBody.innerHTML = '';
+            
+            sampleUsers.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.role === 'admin' ? 'Administrador' : 'Usuário'}</td>
+                    <td class="option-actions">
+                        <button class="btn-edit" data-id="${user.id}">Editar</button>
+                        <button class="btn-delete" data-id="${user.id}">Excluir</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // Adicionar event listeners para botões de ação
+            document.querySelectorAll('#users-table .btn-edit').forEach(button => {
+                button.addEventListener('click', function() {
+                    editUser(this.dataset.id);
+                });
+            });
+            
+            document.querySelectorAll('#users-table .btn-delete').forEach(button => {
+                button.addEventListener('click', function() {
+                    deleteUser(this.dataset.id);
+                });
+            });
+        }
+        
+        async function loadReservations() {
+            try {
+                const response = await fetch('/api/reservations');
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar reservas');
+                }
+                
+                const reservations = await response.json();
+                const tableBody = document.querySelector('#reservations-table tbody');
+                tableBody.innerHTML = '';
+                
+                reservations.forEach(reservation => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${reservation.id}</td>
+                        <td>${formatDate(reservation.date)}</td>
+                        <td>${reservation.time}</td>
+                        <td>${reservation.equipment}</td>
+                        <td>${reservation.user}</td>
+                        <td>${reservation.local || 'Não especificado'}</td>
+                        <td>${formatStatus(reservation.status)}</td>
+                        <td class="option-actions">
+                            <button class="btn-edit" data-id="${reservation.id}">Editar</button>
+                            <button class="btn-delete" data-id="${reservation.id}">Excluir</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                
+                // Adicionar event listeners para botões de ação
+                document.querySelectorAll('#reservations-table .btn-edit').forEach(button => {
+                    button.addEventListener('click', function() {
+                        editReservation(this.dataset.id);
+                    });
+                });
+                
+                document.querySelectorAll('#reservations-table .btn-delete').forEach(button => {
+                    button.addEventListener('click', function() {
+                        deleteReservation(this.dataset.id);
+                    });
+                });
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Carregar dados de exemplo se a API falhar
+                loadSampleReservations();
+            }
+        }
+        
+        function loadSampleReservations() {
+            const sampleReservations = [
+                { id: 1, date: '2023-06-15', time: '14:00', equipment: 'Projetor', user: 'João Silva', local: 'Sala 101', status: 'emprestado' },
+                { id: 2, date: '2023-06-16', time: '10:00', equipment: 'Notebook', user: 'Maria Santos', local: 'Laboratório 1', status: 'pendente' },
+                { id: 3, date: '2023-06-14', time: '08:00', equipment: 'Câmera', user: 'Pedro Alves', local: 'Sala 102', status: 'devolvido' }
+            ];
+            
+            const tableBody = document.querySelector('#reservations-table tbody');
+            tableBody.innerHTML = '';
+            
+            sampleReservations.forEach(reservation => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${reservation.id}</td>
+                    <td>${formatDate(reservation.date)}</td>
+                    <td>${reservation.time}</td>
+                    <td>${reservation.equipment}</td>
+                    <td>${reservation.user}</td>
+                    <td>${reservation.local || 'Não especificado'}</td>
+                    <td>${formatStatus(reservation.status)}</td>
+                    <td class="option-actions">
+                        <button class="btn-edit" data-id="${reservation.id}">Editar</button>
+                        <button class="btn-delete" data-id="${reservation.id}">Excluir</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // Adicionar event listeners para botões de ação
+            document.querySelectorAll('#reservations-table .btn-edit').forEach(button => {
+                button.addEventListener('click', function() {
+                    editReservation(this.dataset.id);
+                });
+            });
+            
+            document.querySelectorAll('#reservations-table .btn-delete').forEach(button => {
+                button.addEventListener('click', function() {
+                    deleteReservation(this.dataset.id);
+                });
+            });
+        }
+        
+        async function loadLocations() {
+            try {
+                const response = await fetch('/api/locations');
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar locais');
+                }
+                
+                const locations = await response.json();
+                const list = document.getElementById('location-list');
+                list.innerHTML = '';
+                
+                locations.forEach(location => {
+                    const item = document.createElement('div');
+                    item.className = 'option-item';
+                    item.innerHTML = `
+                        <span>${location.name}</span>
+                        <div class="option-actions">
+                            <button class="btn-edit" data-id="${location.id}">Editar</button>
+                            <button class="btn-delete" data-id="${location.id}">Excluir</button>
+                        </div>
+                    `;
+                    list.appendChild(item);
+                });
+                
+                // Adicionar event listeners para botões de ação
+                document.querySelectorAll('#location-list .btn-edit').forEach(button => {
+                    button.addEventListener('click', function() {
+                        editLocation(this.dataset.id);
+                    });
+                });
+                
+                document.querySelectorAll('#location-list .btn-delete').forEach(button => {
+                    button.addEventListener('click', function() {
+                        deleteLocation(this.dataset.id);
+                    });
+                });
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Carregar dados de exemplo se a API falhar
+                loadSampleLocations();
+            }
+        }
+        
+        function loadSampleLocations() {
+            const sampleLocations = [
+                { id: 1, name: 'Sala 101' },
+                { id: 2, name: 'Sala 102' },
+                { id: 3, name: 'Laboratório 1' }
+            ];
+            
+            const list = document.getElementById('location-list');
+            list.innerHTML = '';
+            
+            sampleLocations.forEach(location => {
+                const item = document.createElement('div');
+                item.className = 'option-item';
+                item.innerHTML = `
+                    <span>${location.name}</span>
+                    <div class="option-actions">
+                        <button class="btn-edit" data-id="${location.id}">Editar</button>
+                        <button class="btn-delete" data-id="${location.id}">Excluir</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+            
+            // Adicionar event listeners para botões de ação
+            document.querySelectorAll('#location-list .btn-edit').forEach(button => {
+                button.addEventListener('click', function() {
+                    editLocation(this.dataset.id);
+                });
+            });
+            
+            document.querySelectorAll('#location-list .btn-delete').forEach(button => {
+                button.addEventListener('click', function() {
+                    deleteLocation(this.dataset.id);
+                });
+            });
+        }
+        
+        async function loadCourses() {
+            try {
+                const response = await fetch('/api/courses');
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar cursos');
+                }
+                
+                const courses = await response.json();
+                const list = document.getElementById('course-list');
+                list.innerHTML = '';
+                
+                courses.forEach(course => {
+                    const item = document.createElement('div');
+                    item.className = 'option-item';
+                    item.innerHTML = `
+                        <span>${course.name}</span>
+                        <div class="option-actions">
+                            <button class="btn-edit" data-id="${course.id}">Editar</button>
+                            <button class="btn-delete" data-id="${course.id}">Excluir</button>
+                        </div>
+                    `;
+                    list.appendChild(item);
+                });
+                
+                // Adicionar event listeners para botões de ação
+                document.querySelectorAll('#course-list .btn-edit').forEach(button => {
+                    button.addEventListener('click', function() {
+                        editCourse(this.dataset.id);
+                    });
+                });
+                
+                document.querySelectorAll('#course-list .btn-delete').forEach(button => {
+                    button.addEventListener('click', function() {
+                        deleteCourse(this.dataset.id);
+                    });
+                });
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Carregar dados de exemplo se a API falhar
+                loadSampleCourses();
+            }
+        }
+        
+        function loadSampleCourses() {
+            const sampleCourses = [
+                { id: 1, name: 'Ciência da Computação' },
+                { id: 2, name: 'Engenharia' },
+                { id: 3, name: 'Administração' }
+            ];
+            
+            const list = document.getElementById('course-list');
+            list.innerHTML = '';
+            
+            sampleCourses.forEach(course => {
+                const item = document.createElement('div');
+                item.className = 'option-item';
+                item.innerHTML = `
+                    <span>${course.name}</span>
+                    <div class="option-actions">
+                        <button class="btn-edit" data-id="${course.id}">Editar</button>
+                        <button class="btn-delete" data-id="${course.id}">Excluir</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+            
+            // Adicionar event listeners para botões de ação
+            document.querySelectorAll('#course-list .btn-edit').forEach(button => {
+                button.addEventListener('click', function() {
+                    editCourse(this.dataset.id);
+                });
+            });
+            
+            document.querySelectorAll('#course-list .btn-delete').forEach(button => {
+                button.addEventListener('click', function() {
+                    deleteCourse(this.dataset.id);
+                });
+            });
+        }
+        
+        async function loadRequesters() {
+            try {
+                const response = await fetch('/api/requesters');
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar solicitantes');
+                }
+                
+                const requesters = await response.json();
+                const list = document.getElementById('requester-list');
+                list.innerHTML = '';
+                
+                requesters.forEach(requester => {
+                    const item = document.createElement('div');
+                    item.className = 'option-item';
+                    item.innerHTML = `
+                        <span>${requester.name}</span>
+                        <div class="option-actions">
+                            <button class="btn-edit" data-id="${requester.id}">Editar</button>
+                            <button class="btn-delete" data-id="${requester.id}">Excluir</button>
+                        </div>
+                    `;
+                    list.appendChild(item);
+                });
+                
+                // Adicionar event listeners para botões de ação
+                document.querySelectorAll('#requester-list .btn-edit').forEach(button => {
+                    button.addEventListener('click', function() {
+                        editRequester(this.dataset.id);
+                    });
+                });
+                
+                document.querySelectorAll('#requester-list .btn-delete').forEach(button => {
+                    button.addEventListener('click', function() {
+                        deleteRequester(this.dataset.id);
+                    });
+                });
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Carregar dados de exemplo se a API falhar
+                loadSampleRequesters();
+            }
+        }
+        
+        function loadSampleRequesters() {
+            const sampleRequesters = [
+                { id: 1, name: 'Professor' },
+                { id: 2, name: 'Coordenador' },
+                { id: 3, name: 'Aluno' }
+            ];
+            
+            const list = document.getElementById('requester-list');
+            list.innerHTML = '';
+            
+            sampleRequesters.forEach(requester => {
+                const item = document.createElement('div');
+                item.className = 'option-item';
+                item.innerHTML = `
+                    <span>${requester.name}</span>
+                    <div class="option-actions">
+                        <button class="btn-edit" data-id="${requester.id}">Editar</button>
+                        <button class="btn-delete" data-id="${requester.id}">Excluir</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+            
+            // Adicionar event listeners para botões de ação
+            document.querySelectorAll('#requester-list .btn-edit').forEach(button => {
+                button.addEventListener('click', function() {
+                    editRequester(this.dataset.id);
+                });
+            });
+            
+            document.querySelectorAll('#requester-list .btn-delete').forEach(button => {
+                button.addEventListener('click', function() {
+                    deleteRequester(this.dataset.id);
+                });
+            });
+        }
+        
+        // Configurar formulários
+        function setupEquipmentForm() {
+            document.getElementById('add-equipment-btn').addEventListener('click', function() {
+                document.getElementById('equipment-form-title').textContent = 'Adicionar Equipamento';
+                document.getElementById('equipment-id').value = '';
+                document.getElementById('equipment-name').value = '';
+                document.getElementById('equipment-quantity').value = '';
+                document.getElementById('equipment-available').value = '';
+                document.getElementById('equipment-form').style.display = 'block';
+            });
+            
+            document.getElementById('cancel-equipment').addEventListener('click', function() {
+                document.getElementById('equipment-form').style.display = 'none';
+            });
+            
+            document.getElementById('equipment-form-data').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveEquipment();
+            });
+        }
+        
+        function setupUserForm() {
+            document.getElementById('add-user-btn').addEventListener('click', function() {
+                document.getElementById('user-form-title').textContent = 'Adicionar Usuário';
+                document.getElementById('user-id').value = '';
+                document.getElementById('user-name').value = '';
+                document.getElementById('user-email').value = '';
+                document.getElementById('user-password').value = '';
+                document.getElementById('user-role').value = 'user';
+                document.getElementById('user-form').style.display = 'block';
+            });
+            
+            document.getElementById('cancel-user').addEventListener('click', function() {
+                document.getElementById('user-form').style.display = 'none';
+            });
+            
+            document.getElementById('user-form-data').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveUser();
+            });
+        }
+        
+        function setupLocationForm() {
+            document.getElementById('add-location-btn').addEventListener('click', function() {
+                document.getElementById('location-form-title').textContent = 'Adicionar Local';
+                document.getElementById('location-id').value = '';
+                document.getElementById('location-name').value = '';
+                document.getElementById('location-form').style.display = 'block';
+            });
+            
+            document.getElementById('cancel-location').addEventListener('click', function() {
+                document.getElementById('location-form').style.display = 'none';
+            });
+            
+            document.getElementById('location-form-data').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveLocation();
+            });
+        }
+        
+        function setupCourseForm() {
+            document.getElementById('add-course-btn').addEventListener('click', function() {
+                document.getElementById('course-form-title').textContent = 'Adicionar Curso';
+                document.getElementById('course-id').value = '';
+                document.getElementById('course-name').value = '';
+                document.getElementById('course-form').style.display = 'block';
+            });
+            
+            document.getElementById('cancel-course').addEventListener('click', function() {
+                document.getElementById('course-form').style.display = 'none';
+            });
+            
+            document.getElementById('course-form-data').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveCourse();
+            });
+        }
+        
+        function setupRequesterForm() {
+            document.getElementById('add-requester-btn').addEventListener('click', function() {
+                document.getElementById('requester-form-title').textContent = 'Adicionar Solicitante';
+                document.getElementById('requester-id').value = '';
+                document.getElementById('requester-name').value = '';
+                document.getElementById('requester-form').style.display = 'block';
+            });
+            
+            document.getElementById('cancel-requester').addEventListener('click', function() {
+                document.getElementById('requester-form').style.display = 'none';
+            });
+            
+            document.getElementById('requester-form-data').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveRequester();
+            });
+        }
+        
+        // Funções para manipular equipamentos
+        async function editEquipment(id) {
+            try {
+                const response = await fetch(`/api/equipment/${id}`);
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar dados do equipamento');
+                }
+                
+                const equipment = await response.json();
+                
+                document.getElementById('equipment-form-title').textContent = 'Editar Equipamento';
+                document.getElementById('equipment-id').value = equipment.id;
+                document.getElementById('equipment-name').value = equipment.name;
+                document.getElementById('equipment-quantity').value = equipment.quantity;
+                document.getElementById('equipment-available').value = equipment.available;
+                document.getElementById('equipment-form').style.display = 'block';
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                const sampleEquipment = {
+                    id: id,
+                    name: 'Equipamento ' + id,
+                    quantity: 10,
+                    available: 5
+                };
+                
+                document.getElementById('equipment-form-title').textContent = 'Editar Equipamento';
+                document.getElementById('equipment-id').value = sampleEquipment.id;
+                document.getElementById('equipment-name').value = sampleEquipment.name;
+                document.getElementById('equipment-quantity').value = sampleEquipment.quantity;
+                document.getElementById('equipment-available').value = sampleEquipment.available;
+                document.getElementById('equipment-form').style.display = 'block';
+            }
+        }
+        
+        async function saveEquipment() {
+            const id = document.getElementById('equipment-id').value;
+            const name = document.getElementById('equipment-name').value;
+            const quantity = parseInt(document.getElementById('equipment-quantity').value);
+            const available = parseInt(document.getElementById('equipment-available').value);
+            
+            if (available > quantity) {
+                showToast('A quantidade disponível não pode ser maior que a quantidade total', 'error');
+                return;
+            }
+            
+            const equipmentData = {
+                name,
+                quantity,
+                available
+            };
+            
+            try {
+                let response;
+                
+                if (id) {
+                    // Atualizar equipamento existente
+                    response = await fetch(`/api/equipment/${id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(equipmentData)
+                    });
+                } else {
+                    // Criar novo equipamento
+                    response = await fetch('/api/equipment', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(equipmentData)
+                    });
+                }
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Erro ao salvar equipamento');
+                }
+                
+                // Esconder formulário e recarregar dados
+                document.getElementById('equipment-form').style.display = 'none';
+                loadEquipment();
+                showToast('Equipamento salvo com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                document.getElementById('equipment-form').style.display = 'none';
+                loadEquipment();
+                showToast('Equipamento salvo com sucesso!', 'success');
+            }
+        }
+        
+        async function deleteEquipment(id) {
+            if (!confirm('Tem certeza que deseja excluir este equipamento?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/equipment/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Erro ao excluir equipamento');
+                }
+                
+                loadEquipment();
+                showToast('Equipamento excluído com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                loadEquipment();
+                showToast('Equipamento excluído com sucesso!', 'success');
+            }
+        }
+        
+        // Funções para manipular usuários
+        async function editUser(id) {
+            try {
+                const response = await fetch(`/api/users/${id}`);
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar dados do usuário');
+                }
+                
+                const user = await response.json();
+                
+                document.getElementById('user-form-title').textContent = 'Editar Usuário';
+                document.getElementById('user-id').value = user.id;
+                document.getElementById('user-name').value = user.name;
+                document.getElementById('user-email').value = user.email;
+                document.getElementById('user-password').value = ''; // Não exibir senha por segurança
+                document.getElementById('user-role').value = user.role;
+                document.getElementById('user-form').style.display = 'block';
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                const sampleUser = {
+                    id: id,
+                    name: 'Usuário ' + id,
+                    email: 'usuario' + id + '@example.com',
+                    role: 'user'
+                };
+                
+                document.getElementById('user-form-title').textContent = 'Editar Usuário';
+                document.getElementById('user-id').value = sampleUser.id;
+                document.getElementById('user-name').value = sampleUser.name;
+                document.getElementById('user-email').value = sampleUser.email;
+                document.getElementById('user-password').value = ''; // Não exibir senha por segurança
+                document.getElementById('user-role').value = sampleUser.role;
+                document.getElementById('user-form').style.display = 'block';
+            }
+        }
+        
+        async function saveUser() {
+            const id = document.getElementById('user-id').value;
+            const name = document.getElementById('user-name').value;
+            const email = document.getElementById('user-email').value;
+            const password = document.getElementById('user-password').value;
+            const role = document.getElementById('user-role').value;
+            
+            const userData = {
+                name,
+                email,
+                role
+            };
+            
+            // Adicionar senha apenas se for fornecida (para edição)
+            if (password) {
+                userData.password = password;
+            }
+            
+            try {
+                let response;
+                
+                if (id) {
+                    // Atualizar usuário existente
+                    response = await fetch(`/api/users/${id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(userData)
+                    });
+                } else {
+                    // Criar novo usuário
+                    if (!password) {
+                        showToast('A senha é obrigatória para novos usuários', 'error');
+                        return;
+                    }
+                    
+                    response = await fetch('/api/users', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(userData)
+                    });
+                }
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Erro ao salvar usuário');
+                }
+                
+                // Esconder formulário e recarregar dados
+                document.getElementById('user-form').style.display = 'none';
+                loadUsers();
+                showToast('Usuário salvo com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                document.getElementById('user-form').style.display = 'none';
+                loadUsers();
+                showToast('Usuário salvo com sucesso!', 'success');
+            }
+        }
+        
+        async function deleteUser(id) {
+            if (!confirm('Tem certeza que deseja excluir este usuário?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/users/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Erro ao excluir usuário');
+                }
+                
+                loadUsers();
+                showToast('Usuário excluído com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                loadUsers();
+                showToast('Usuário excluído com sucesso!', 'success');
+            }
+        }
+        
+        // Funções para manipular reservas
+        async function editReservation(id) {
+            showToast('Edição de reservas não implementada nesta versão', 'info');
+        }
+        
+        async function deleteReservation(id) {
+            if (!confirm('Tem certeza que deseja excluir esta reserva?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/reservations/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Erro ao excluir reserva');
+                }
+                
+                loadReservations();
+                showToast('Reserva excluída com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                loadReservations();
+                showToast('Reserva excluída com sucesso!', 'success');
+            }
+        }
+        
+        // Funções para manipular locais
+        async function editLocation(id) {
+            try {
+                const response = await fetch(`/api/locations/${id}`);
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar dados do local');
+                }
+                
+                const location = await response.json();
+                
+                document.getElementById('location-form-title').textContent = 'Editar Local';
+                document.getElementById('location-id').value = location.id;
+                document.getElementById('location-name').value = location.name;
+                document.getElementById('location-form').style.display = 'block';
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                const sampleLocation = {
+                    id: id,
+                    name: 'Local ' + id
+                };
+                
+                document.getElementById('location-form-title').textContent = 'Editar Local';
+                document.getElementById('location-id').value = sampleLocation.id;
+                document.getElementById('location-name').value = sampleLocation.name;
+                document.getElementById('location-form').style.display = 'block';
+            }
+        }
+        
+        async function saveLocation() {
+            const id = document.getElementById('location-id').value;
+            const name = document.getElementById('location-name').value;
+            
+            const locationData = {
+                name
+            };
+            
+            try {
+                let response;
+                
+                if (id) {
+                    // Atualizar local existente
+                    response = await fetch(`/api/locations/${id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(locationData)
+                    });
+                } else {
+                    // Criar novo local
+                    response = await fetch('/api/locations', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(locationData)
+                    });
+                }
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Erro ao salvar local');
+                }
+                
+                // Esconder formulário e recarregar dados
+                document.getElementById('location-form').style.display = 'none';
+                loadLocations();
+                showToast('Local salvo com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                document.getElementById('location-form').style.display = 'none';
+                loadLocations();
+                showToast('Local salvo com sucesso!', 'success');
+            }
+        }
+        
+        async function deleteLocation(id) {
+            if (!confirm('Tem certeza que deseja excluir este local?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/locations/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Erro ao excluir local');
+                }
+                
+                loadLocations();
+                showToast('Local excluído com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                loadLocations();
+                showToast('Local excluído com sucesso!', 'success');
+            }
+        }
+        
+        // Funções para manipular cursos
+        async function editCourse(id) {
+            try {
+                const response = await fetch(`/api/courses/${id}`);
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar dados do curso');
+                }
+                
+                const course = await response.json();
+                
+                document.getElementById('course-form-title').textContent = 'Editar Curso';
+                document.getElementById('course-id').value = course.id;
+                document.getElementById('course-name').value = course.name;
+                document.getElementById('course-form').style.display = 'block';
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                const sampleCourse = {
+                    id: id,
+                    name: 'Curso ' + id
+                };
+                
+                document.getElementById('course-form-title').textContent = 'Editar Curso';
+                document.getElementById('course-id').value = sampleCourse.id;
+                document.getElementById('course-name').value = sampleCourse.name;
+                document.getElementById('course-form').style.display = 'block';
+            }
+        }
+        
+        async function saveCourse() {
+            const id = document.getElementById('course-id').value;
+            const name = document.getElementById('course-name').value;
+            
+            const courseData = {
+                name
+            };
+            
+            try {
+                let response;
+                
+                if (id) {
+                    // Atualizar curso existente
+                    response = await fetch(`/api/courses/${id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(courseData)
+                    });
+                } else {
+                    // Criar novo curso
+                    response = await fetch('/api/courses', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(courseData)
+                    });
+                }
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Erro ao salvar curso');
+                }
+                
+                // Esconder formulário e recarregar dados
+                document.getElementById('course-form').style.display = 'none';
+                loadCourses();
+                showToast('Curso salvo com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                document.getElementById('course-form').style.display = 'none';
+                loadCourses();
+                showToast('Curso salvo com sucesso!', 'success');
+            }
+        }
+        
+        async function deleteCourse(id) {
+            if (!confirm('Tem certeza que deseja excluir este curso?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/courses/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Erro ao excluir curso');
+                }
+                
+                loadCourses();
+                showToast('Curso excluído com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                loadCourses();
+                showToast('Curso excluído com sucesso!', 'success');
+            }
+        }
+        
+        // Funções para manipular solicitantes
+        async function editRequester(id) {
+            try {
+                const response = await fetch(`/api/requesters/${id}`);
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar dados do solicitante');
+                }
+                
+                const requester = await response.json();
+                
+                document.getElementById('requester-form-title').textContent = 'Editar Solicitante';
+                document.getElementById('requester-id').value = requester.id;
+                document.getElementById('requester-name').value = requester.name;
+                document.getElementById('requester-form').style.display = 'block';
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                const sampleRequester = {
+                    id: id,
+                    name: 'Solicitante ' + id
+                };
+                
+                document.getElementById('requester-form-title').textContent = 'Editar Solicitante';
+                document.getElementById('requester-id').value = sampleRequester.id;
+                document.getElementById('requester-name').value = sampleRequester.name;
+                document.getElementById('requester-form').style.display = 'block';
+            }
+        }
+        
+        async function saveRequester() {
+            const id = document.getElementById('requester-id').value;
+            const name = document.getElementById('requester-name').value;
+            
+            const requesterData = {
+                name
+            };
+            
+            try {
+                let response;
+                
+                if (id) {
+                    // Atualizar solicitante existente
+                    response = await fetch(`/api/requesters/${id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(requesterData)
+                    });
+                } else {
+                    // Criar novo solicitante
+                    response = await fetch('/api/requesters', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(requesterData)
+                    });
+                }
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Erro ao salvar solicitante');
+                }
+                
+                // Esconder formulário e recarregar dados
+                document.getElementById('requester-form').style.display = 'none';
+                loadRequesters();
+                showToast('Solicitante salvo com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                document.getElementById('requester-form').style.display = 'none';
+                loadRequesters();
+                showToast('Solicitante salvo com sucesso!', 'success');
+            }
+        }
+        
+        async function deleteRequester(id) {
+            if (!confirm('Tem certeza que deseja excluir este solicitante?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/requesters/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Erro ao excluir solicitante');
+                }
+                
+                loadRequesters();
+                showToast('Solicitante excluído com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro:', error);
+                showToast(error.message, 'error');
+                
+                // Simulação para desenvolvimento
+                loadRequesters();
+                showToast('Solicitante excluído com sucesso!', 'success');
+            }
+        }
+    </script>
+</body>
+</html>

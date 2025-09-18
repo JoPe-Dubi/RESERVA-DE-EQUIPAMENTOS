@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Reservas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Relatório de Reservas</h1>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="menu">
+            <button id="btn-menu">Menu Principal</button>
+            <button id="btn-calendar">Calendário</button>
+            <button id="btn-locations">Locais</button>
+            <button id="btn-periods">Períodos</button>
+            <button id="btn-types">Tipos</button>
+            <button id="btn-objects">Objetos</button>
+            <button id="btn-report" class="active">Relatório</button>
+            <button id="btn-reserve">Reservar</button>
+            <button id="btn-exit">Sair</button>
+        </div>
+        
+        <div class="section">
+            <h2>Filtros</h2>
+            <div class="form-group">
+                <label for="date-start">Data Inicial:</label>
+                <input type="date" id="date-start">
+            </div>
+            <div class="form-group">
+                <label for="date-end">Data Final:</label>
+                <input type="date" id="date-end">
+            </div>
+            <div class="form-group">
+                <label for="equipment-type">Tipo de Equipamento:</label>
+                <select id="equipment-type">
+                    <option value="">Todos</option>
+                    <option value="sound-box">Caixa de Som</option>
+                    <option value="loan">Empréstimos</option>
+                    <option value="ipad">iPads</option>
+                    <option value="notebook">Notebooks</option>
+                    <option value="projector">Projetor</option>
+                    <option value="room">Sala</option>
+                </select>
+            </div>
+            <button id="btn-filter" style="margin-top: 10px;">Filtrar</button>
+        </div>
+        
+        <div class="section">
+            <h2>Reservas</h2>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                <thead>
+                    <tr>
+                        <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Data</th>
+                        <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Horário</th>
+                        <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Equipamento</th>
+                        <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Usuário</th>
+                        <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Observações</th>
+                        <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="reservations-table">
+                    <!-- Dados de exemplo - seriam substituídos por dados reais do banco de dados -->
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;">01/06/2023</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">08:00 - 10:00</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">Notebook</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">João Silva</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">Para apresentação</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">Confirmado</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;">02/06/2023</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">13:00 - 15:00</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">iPad</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">Maria Oliveira</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">Atividade em grupo</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">Confirmado</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px;">03/06/2023</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">09:00 - 11:00</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">Projetor</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">Carlos Santos</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">-</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">Pendente</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div style="margin-top: 20px;">
+                <button id="btn-export">Exportar Relatório</button>
+                <button id="btn-print">Imprimir</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Navegação entre páginas
+        document.getElementById('btn-menu').addEventListener('click', function() {
+            window.location.href = 'Inicio.html';
+        });
+        
+        document.getElementById('btn-reserve').addEventListener('click', function() {
+            window.location.href = 'reserva.html';
+        });
+        
+        document.getElementById('btn-exit').addEventListener('click', function() {
+            window.location.href = 'Inicio.html';
+        });
+        
+        // Funcionalidade de filtro
+        document.getElementById('btn-filter').addEventListener('click', function() {
+            const startDate = document.getElementById('date-start').value;
+            const endDate = document.getElementById('date-end').value;
+            const equipmentType = document.getElementById('equipment-type').value;
+            
+            // Aqui você adicionaria a lógica para filtrar os dados com base nos critérios
+            alert(`Filtro aplicado: ${startDate} a ${endDate}, Equipamento: ${equipmentType || 'Todos'}`);
+            
+            // Em um sistema real, você faria uma requisição ao servidor para obter os dados filtrados
+            // e atualizaria a tabela com os resultados
+        });
+        
+        // Funcionalidade de exportação
+        document.getElementById('btn-export').addEventListener('click', function() {
+            alert('Relatório exportado com sucesso!');
+            // Em um sistema real, você geraria um arquivo CSV ou PDF com os dados
+        });
+        
+        // Funcionalidade de impressão
+        document.getElementById('btn-print').addEventListener('click', function() {
+            window.print();
+        });
+    </script>
+</body>
+</html>

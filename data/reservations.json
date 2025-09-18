@@ -1,0 +1,8 @@
+[
+    { "id": 1, "date": "2023-06-01", "time": "08:00 - 10:00", "equipment": "Notebook", "user": "João Silva", "local": "Sala 101", "curso": "Informática", "status": "pendente" },
+    { "id": 2, "date": "2023-06-01", "time": "14:00 - 16:00", "equipment": "iPad", "user": "Ana Souza", "local": "Laboratório 3", "curso": "Design", "status": "emprestado" },
+    { "id": 3, "date": "2023-06-05", "time": "09:00 - 11:00", "equipment": "Projetor", "user": "Carlos Santos", "local": "Auditório", "curso": "Administração", "status": "devolvido" },
+    { "id": 4, "date": "2023-06-10", "time": "13:00 - 15:00", "equipment": "Caixa de Som", "user": "Maria Oliveira", "local": "Pátio", "curso": "Educação Física", "status": "pendente" },
+    { "id": 5, "date": "2023-06-15", "time": "10:00 - 12:00", "equipment": "Notebook", "user": "Pedro Lima", "local": "Sala 205", "curso": "Matemática", "status": "emprestado" },
+    { "id": 6, "date": "2023-06-20", "time": "15:00 - 17:00", "equipment": "iPad", "user": "Lucia Ferreira", "local": "Biblioteca", "curso": "Literatura", "status": "pendente" }
+]

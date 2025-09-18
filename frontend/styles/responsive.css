@@ -1,0 +1,506 @@
+/* Mobile First Responsive Design */
+
+/* Extra Small devices (phones, 576px and down) */
+@media (max-width: 575.98px) {
+    .container {
+        padding: 0 var(--spacing-3);
+    }
+    
+    .header-content {
+        height: 3.5rem;
+    }
+    
+    .logo span {
+        display: none;
+    }
+    
+    .page-title {
+        font-size: var(--font-size-2xl);
+    }
+    
+    .page-actions {
+        flex-direction: column;
+        gap: var(--spacing-2);
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-4);
+    }
+    
+    .stat-card {
+        padding: var(--spacing-4);
+    }
+    
+    .stat-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        font-size: var(--font-size-lg);
+    }
+    
+    .stat-number {
+        font-size: var(--font-size-xl);
+    }
+    
+    .filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-group {
+        min-width: auto;
+    }
+    
+    .equipment-grid {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-4);
+    }
+    
+    .equipment-card {
+        padding: var(--spacing-4);
+    }
+    
+    .equipment-actions {
+        flex-direction: column;
+    }
+    
+    .table-container {
+        font-size: var(--font-size-xs);
+    }
+    
+    .table th,
+    .table td {
+        padding: var(--spacing-2);
+    }
+    
+    .modal-content {
+        margin: var(--spacing-4);
+        max-width: calc(100vw - 2rem);
+    }
+    
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+        padding: var(--spacing-4);
+    }
+    
+    .toast-container {
+        left: var(--spacing-2);
+        right: var(--spacing-2);
+        max-width: none;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn {
+        justify-content: center;
+    }
+    
+    .quick-actions {
+        gap: var(--spacing-2);
+    }
+    
+    .report-cards {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-4);
+    }
+    
+    .pagination {
+        gap: var(--spacing-1);
+    }
+    
+    .pagination-item {
+        width: 2rem;
+        height: 2rem;
+        font-size: var(--font-size-xs);
+    }
+}
+
+/* Small devices (landscape phones, 576px and up) */
+@media (min-width: 576px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .equipment-grid {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+    
+    .filters {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+    
+    .quick-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+}
+
+/* Medium devices (tablets, 768px and up) */
+@media (min-width: 768px) {
+    .nav {
+        display: block;
+    }
+    
+    .mobile-menu-btn {
+        display: none;
+    }
+    
+    .header-content {
+        height: 4rem;
+    }
+    
+    .logo span {
+        display: inline;
+    }
+    
+    .page-actions {
+        flex-direction: row;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .dashboard-content {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-6);
+    }
+    
+    .equipment-grid {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+    
+    .equipment-actions {
+        flex-direction: row;
+    }
+    
+    .report-cards {
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    }
+    
+    .form-actions {
+        flex-direction: row;
+        justify-content: flex-end;
+    }
+    
+    .modal-content {
+        max-width: 500px;
+    }
+    
+    .toast-container {
+        max-width: 400px;
+        left: auto;
+    }
+}
+
+/* Large devices (desktops, 992px and up) */
+@media (min-width: 992px) {
+    .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .dashboard-content {
+        grid-template-columns: 2fr 1fr;
+        gap: var(--spacing-8);
+    }
+    
+    .equipment-grid {
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    }
+    
+    .filters {
+        justify-content: flex-start;
+    }
+    
+    .report-cards {
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    }
+}
+
+/* Extra large devices (large desktops, 1200px and up) */
+@media (min-width: 1200px) {
+    .container {
+        max-width: 1200px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .equipment-grid {
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    }
+}
+
+/* Extra extra large devices (larger desktops, 1400px and up) */
+@media (min-width: 1400px) {
+    .container {
+        max-width: 1320px;
+    }
+}
+
+/* Mobile Navigation */
+@media (max-width: 767.98px) {
+    .nav {
+        position: fixed;
+        top: 3.5rem;
+        left: 0;
+        width: 100%;
+        background-color: var(--bg-primary);
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-100%);
+        transition: transform var(--transition-normal);
+        z-index: 99;
+    }
+    
+    .nav.show {
+        transform: translateY(0);
+    }
+    
+    .nav-list {
+        flex-direction: column;
+        padding: var(--spacing-4);
+        gap: 0;
+    }
+    
+    .nav-link {
+        padding: var(--spacing-3) var(--spacing-4);
+        border-radius: var(--radius-lg);
+        margin-bottom: var(--spacing-2);
+    }
+    
+    .user-dropdown {
+        position: fixed;
+        top: 3.5rem;
+        right: var(--spacing-4);
+        left: auto;
+        transform: translateY(-10px);
+    }
+    
+    .user-dropdown.show {
+        transform: translateY(0);
+    }
+}
+
+/* Print Styles */
+@media print {
+    .header,
+    .page-actions,
+    .filters-section,
+    .quick-actions,
+    .btn,
+    .modal,
+    .toast-container,
+    .loading-overlay {
+        display: none !important;
+    }
+    
+    .main {
+        padding: 0;
+    }
+    
+    .page {
+        display: block !important;
+    }
+    
+    .card {
+        border: 1px solid #000;
+        box-shadow: none;
+        page-break-inside: avoid;
+    }
+    
+    .table {
+        border-collapse: collapse;
+    }
+    
+    .table th,
+    .table td {
+        border: 1px solid #000;
+    }
+    
+    body {
+        background: white;
+        color: black;
+    }
+    
+    .page-title {
+        color: black;
+    }
+    
+    .text-primary,
+    .text-secondary,
+    .text-muted {
+        color: black !important;
+    }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+    :root {
+        --border-color: #000;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+        --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+    }
+    
+    .btn {
+        border-width: 2px;
+    }
+    
+    .form-input,
+    .form-select,
+    .form-textarea {
+        border-width: 2px;
+    }
+    
+    .card {
+        border-width: 2px;
+    }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    
+    .spinner-ring {
+        animation: none;
+        border-top-color: transparent;
+    }
+    
+    .skeleton {
+        animation: none;
+        background: var(--bg-tertiary);
+    }
+}
+
+/* Focus Visible */
+@media (prefers-reduced-motion: no-preference) {
+    .btn:focus-visible,
+    .form-input:focus-visible,
+    .form-select:focus-visible,
+    .form-textarea:focus-visible,
+    .nav-link:focus-visible,
+    .dropdown-item:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+    }
+}
+
+/* Dark Mode Specific Responsive Adjustments */
+@media (max-width: 767.98px) {
+    [data-theme="dark"] .nav {
+        background-color: var(--bg-primary);
+        border-bottom-color: var(--border-color);
+    }
+    
+    [data-theme="dark"] .user-dropdown {
+        background-color: var(--bg-primary);
+        border-color: var(--border-color);
+    }
+}
+
+/* Landscape Orientation */
+@media (orientation: landscape) and (max-height: 500px) {
+    .header-content {
+        height: 3rem;
+    }
+    
+    .main {
+        padding: var(--spacing-4) 0;
+    }
+    
+    .modal-content {
+        max-height: 80vh;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--spacing-4);
+    }
+    
+    .stat-card {
+        padding: var(--spacing-3);
+    }
+}
+
+/* Touch Device Optimizations */
+@media (hover: none) and (pointer: coarse) {
+    .btn,
+    .nav-link,
+    .dropdown-item,
+    .user-avatar,
+    .btn-icon {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    .form-input,
+    .form-select {
+        min-height: 44px;
+    }
+    
+    .pagination-item {
+        min-width: 44px;
+        min-height: 44px;
+    }
+    
+    .toast {
+        padding: var(--spacing-4) var(--spacing-5);
+    }
+    
+    .modal-close {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+/* Hover Device Optimizations */
+@media (hover: hover) and (pointer: fine) {
+    .equipment-card:hover {
+        transform: translateY(-4px);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+}
+
+/* Container Queries (Future Enhancement) */
+/* Note: Container queries have limited support, but included for future compatibility */
+@supports (container-type: inline-size) {
+    .dashboard-content {
+        container-type: inline-size;
+    }
+    
+    @container (min-width: 600px) {
+        .quick-actions {
+            flex-direction: row;
+        }
+    }
+    
+    .equipment-grid {
+        container-type: inline-size;
+    }
+    
+    @container (min-width: 400px) {
+        .equipment-actions {
+            flex-direction: row;
+        }
+    }
+}

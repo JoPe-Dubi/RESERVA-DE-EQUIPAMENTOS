@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste - Seleção de Equipamentos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .equipment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .equipment-item {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .equipment-item:hover {
+            border-color: #007bff;
+            background-color: #f8f9fa;
+        }
+        .equipment-item.selected {
+            background-color: #007bff;
+            color: white;
+            border-color: #0056b3;
+        }
+        .equipment-item.unavailable {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        .selection-summary {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-primary:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <h1>Teste - Seleção de Equipamentos Numerados</h1>
+    
+    <div>
+        <h3>Escolha o tipo de equipamento:</h3>
+        <button onclick="setupEquipmentSelection('notebook')" class="btn-primary">Notebooks (1-40)</button>
+        <button onclick="setupEquipmentSelection('ipad')" class="btn-primary">iPads (1-30)</button>
+    </div>
+    
+    <div id="equipment-section" style="display: none;">
+        <h3 id="equipment-title">Selecione os Equipamentos</h3>
+        <div id="equipment-grid" class="equipment-grid">
+            <!-- Equipamentos serão gerados aqui -->
+        </div>
+        <div id="selection-summary" class="selection-summary">
+            Nenhum equipamento selecionado
+        </div>
+        <button onclick="clearSelection()" class="btn-secondary">Limpar Seleção</button>
+        <button id="confirm-btn" onclick="confirmSelection()" class="btn-primary" disabled>Confirmar Seleção</button>
+    </div>
+    
+    <div id="result" style="margin-top: 20px; padding: 15px; background-color: #d4edda; border-radius: 5px; display: none;">
+        <h4>Equipamentos Selecionados:</h4>
+        <p id="result-text"></p>
+    </div>
+
+    <script>
+        let selectedEquipmentNumbers = [];
+        let currentEquipmentType = '';
+        
+        function setupEquipmentSelection(equipmentType) {
+            currentEquipmentType = equipmentType;
+            const section = document.getElementById('equipment-section');
+            const title = document.getElementById('equipment-title');
+            const grid = document.getElementById('equipment-grid');
+            
+            selectedEquipmentNumbers = [];
+            
+            if (equipmentType === 'notebook') {
+                title.textContent = 'Selecione os Notebooks (1-40)';
+                generateEquipmentGrid(grid, 40, 'Notebook');
+            } else if (equipmentType === 'ipad') {
+                title.textContent = 'Selecione os iPads (1-30)';
+                generateEquipmentGrid(grid, 30, 'iPad');
+            }
+            
+            section.style.display = 'block';
+            updateSelectionSummary();
+        }
+        
+        function generateEquipmentGrid(container, maxNumber, equipmentName) {
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= maxNumber; i++) {
+                const item = document.createElement('div');
+                item.className = 'equipment-item';
+                item.setAttribute('data-number', i);
+                item.textContent = `${equipmentName} ${i}`;
+                
+                // Simular alguns equipamentos indisponíveis
+                if (i === 5 || i === 12 || i === 23) {
+                    item.classList.add('unavailable');
+                    item.title = 'Equipamento indisponível';
+                } else {
+                    item.addEventListener('click', function() {
+                        toggleEquipmentSelection(this, i);
+                    });
+                }
+                
+                container.appendChild(item);
+            }
+        }
+        
+        function toggleEquipmentSelection(element, number) {
+            if (element.classList.contains('unavailable')) {
+                return;
+            }
+            
+            if (element.classList.contains('selected')) {
+                // Desselecionar
+                element.classList.remove('selected');
+                selectedEquipmentNumbers = selectedEquipmentNumbers.filter(n => n !== number);
+            } else {
+                // Selecionar
+                element.classList.add('selected');
+                selectedEquipmentNumbers.push(number);
+                selectedEquipmentNumbers.sort((a, b) => a - b);
+            }
+            
+            updateSelectionSummary();
+        }
+        
+        function updateSelectionSummary() {
+            const summary = document.getElementById('selection-summary');
+            const button = document.getElementById('confirm-btn');
+            
+            if (selectedEquipmentNumbers.length > 0) {
+                const equipmentName = currentEquipmentType === 'notebook' ? 'Notebooks' : 'iPads';
+                summary.innerHTML = `<strong>Selecionados:</strong> ${equipmentName} ${selectedEquipmentNumbers.join(', ')}<br><strong>Total:</strong> ${selectedEquipmentNumbers.length} equipamento${selectedEquipmentNumbers.length > 1 ? 's' : ''}`;
+                button.disabled = false;
+            } else {
+                summary.textContent = 'Nenhum equipamento selecionado';
+                button.disabled = true;
+            }
+        }
+        
+        function clearSelection() {
+            selectedEquipmentNumbers = [];
+            const items = document.querySelectorAll('.equipment-item.selected');
+            items.forEach(item => item.classList.remove('selected'));
+            updateSelectionSummary();
+        }
+        
+        function confirmSelection() {
+            if (selectedEquipmentNumbers.length > 0) {
+                const equipmentName = currentEquipmentType === 'notebook' ? 'Notebooks' : 'iPads';
+                const resultText = `${equipmentName}: ${selectedEquipmentNumbers.join(', ')} (Total: ${selectedEquipmentNumbers.length})`;
+                
+                document.getElementById('result-text').textContent = resultText;
+                document.getElementById('result').style.display = 'block';
+                
+                // Simular salvamento
+                console.log('Equipamentos selecionados:', {
+                    type: currentEquipmentType,
+                    numbers: selectedEquipmentNumbers,
+                    description: resultText
+                });
+                
+                alert('Seleção confirmada! Verifique o console para detalhes.');
+            }
+        }
+    </script>
+</body>
+</html>
